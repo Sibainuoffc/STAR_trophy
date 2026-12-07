@@ -1,3 +1,4 @@
+import base64
 import hashlib
 import hmac
 import json
@@ -7,15 +8,21 @@ from urllib.parse import parse_qsl
 from flask import Flask, jsonify, request
 import requests
 
-app = Flask(__name__)
+app = Flask(name)
 
 # Настройки проекта
 BOT_TOKEN = "9252503586:AAF8GaHiZ4XAfPOauNEyuX4uLemQdr3r8Rg"
 CHANNEL_ID = "@AeroflotNord"
 CHANNEL_URL = "https://t.me/AeroflotNord"
 
+# Настройки бэкапа в GitHub (из переменных окружения на Render)
+GITHUB_TOKEN = os.environ.get("GITHUB_TOKEN", "").strip()
+GITHUB_REPO = os.environ.get("GITHUB_REPO", "Sibainuoffc/STAR_trophy").strip()
+GITHUB_BACKUP_PATH = os.environ.get("GITHUB_BACKUP_PATH", "backups/votes.json").strip().lstrip("/")
+BACKUP_SECRET = os.environ.get("BACKUP_SECRET", "").strip()
+
 # Путь к файлу votes.json рядом с app.py
-BASE_DIR = os.path.dirname(os.path.abspath(__file__))
+BASE_DIR = os.path.dirname(os.path.abspath(file))
 VOTES_FILE = os.path.join(BASE_DIR, "votes.json")
 
 
@@ -54,10 +61,8 @@ def validate_init_data(init_data: str) -> dict | None:
     if not received_hash:
         return None
 
-    # Собираем строку проверки по правилам документации Telegram Mini Apps
     data_check_string = "\n".join(f"{k}={v}" for k, v in sorted(parsed.items()))
 
-    # Вычисляем секретный ключ на основе 'WebAppData' и токена бота
     secret_key = hmac.new(
         b"WebAppData", BOT_TOKEN.encode("utf-8"), hashlib.sha256
     ).digest()
@@ -83,7 +88,6 @@ def validate_init_data(init_data: str) -> dict | None:
 def is_subscribed(user_id: int) -> bool:
     """
     Проверяет через Telegram Bot API, подписан ли пользователь на CHANNEL_ID.
-    Бот должен быть администратором канала, иначе Telegram может отказать в проверке.
     """
     url = f"https://api.telegram.org/bot{BOT_TOKEN}/getChatMember"
     try:
@@ -104,7 +108,6 @@ def is_subscribed(user_id: int) -> bool:
 def calc_totals(votes: dict) -> dict:
     """
     Считает общие суммы голосов по каждой номинации и кандидату.
-    Формат на выходе: {"best_photo": {"bp1": 3, "bp2": 1}, ...}
     """
     totals: dict[str, dict[str, int]] = {}
     for user_votes in votes.values():
@@ -116,13 +119,60 @@ def calc_totals(votes: dict) -> dict:
     return totals
 
 
+def push_votes_to_github() -> tuple[bool, str]:
+    """
+    Отправляет актуальное содержимое votes.json в репозиторий GitHub.
+    """
+    if not GITHUB_TOKEN or not GITHUB_REPO or not GITHUB_BACKUP_PATH:
+        return False, "missing_github_env"
+
+    votes = load_votes()
+    payload_obj = {
+        "votes": votes,
+        "totals": calc_totals(votes),
+    }
+    raw_bytes = json.dumps(payload_obj, ensure_ascii=False, indent=2).encode("utf-8")
+    content_b64 = base64.b64encode(raw_bytes).decode("ascii")
+    api_url = f"https://api.github.com/repos/{GITHUB_REPO}/contents/{GITHUB_BACKUP_PATH}"
+    headers = {
+        "Authorization": f"Bearer {GITHUB_TOKEN}",
+        "Accept": "application/vnd.github+json",
+        "X-GitHub-Api-Version": "2022-11-28",
+    }
+
+    existing_sha = None
+    try:
+        get_resp = requests.get(api_url, headers=headers, timeout=10)
+        if get_resp.status_code == 200:
+            existing_sha = get_resp.json().get("sha")
+        elif get_resp.status_code != 404:
+            return False, f"github_get_failed_{get_resp.status_code}"
+    except Exception as exc:
+        return False, f"github_get_error: {exc}"
+
+    body = {
+        "message": "chore: hourly backup of votes.json",
+        "content": content_b64,
+    }
+    if existing_sha:
+        body["sha"] = existing_sha
+
+    try:
+        put_resp = requests.put(api_url, headers=headers, json=body, timeout=15)
+        if put_resp.status_code in (200, 201):
+            return True, GITHUB_BACKUP_PATH
+        return False, f"github_put_failed_{put_resp.status_code}: {put_resp.text[:200]}"
+    except Exception as exc:
+        return False, f"github_put_error: {exc}"
+
+
 @app.after_request
 def add_cors_headers(response):
     """
     Разрешает фронтенду с GitHub Pages обращаться к бэкенду на Render.
     """
     response.headers["Access-Control-Allow-Origin"] = "*"
-    response.headers["Access-Control-Allow-Headers"] = "Content-Type, X-Telegram-Init-Data"
+    response.headers["Access-Control-Allow-Headers"] = "Content-Type, X-Telegram-Init-Data, X-Backup-Secret"
     response.headers["Access-Control-Allow-Methods"] = "GET, POST, OPTIONS"
     return response
 
@@ -131,14 +181,12 @@ def add_cors_headers(response):
 def index():
     """Проверка, что сервер живой."""
     return jsonify({"status": "ok", "service": "STAR_trophy backend"})
+
+
 @app.route("/api/state", methods=["GET", "OPTIONS"])
 def api_state():
     """
-    Возвращает текущее состояние для пользователя:
-    - авторизован ли через Telegram (authorized)
-    - подписан ли на @AeroflotNord (subscribed)
-    - его личные голоса (user_votes)
-    - общую статистику по всем голосам (totals)
+    Возвращает текущее состояние для пользователя.
     """
     if request.method == "OPTIONS":
         return "", 204
@@ -172,10 +220,7 @@ def api_state():
 @app.route("/api/vote", methods=["POST", "OPTIONS"])
 def api_vote():
     """
-    Принимает голос в номинации:
-    1) проверяет initData;
-    2) проверяет подписку на @AeroflotNord;
-    3) перезаписывает голос пользователя в этой номинации (1 голос на номинацию от 1 юзера).
+    Принимает голос в номинации и сохраняет в votes.json.
     """
     if request.method == "OPTIONS":
         return "", 204
@@ -212,6 +257,28 @@ def api_vote():
     })
 
 
-if __name__ == "__main__":
+@app.route("/api/backup-github", methods=["POST", "GET", "OPTIONS"])
+def api_backup_github():
+    """
+    Защищённый эндпоинт для запуска ежечасного бэкапа votes.json в GitHub.
+    Ключ можно передать в заголовке X-Backup-Secret или в query-параметре ?secret=...
+    """
+    if request.method == "OPTIONS":
+        return "", 204
+        provided_secret = (
+        request.headers.get("X-Backup-Secret", "").strip()
+        or request.args.get("secret", "").strip()
+    )
+    if not BACKUP_SECRET or not hmac.compare_digest(provided_secret, BACKUP_SECRET):
+        return jsonify({"ok": False, "error": "forbidden"}), 403
+
+    ok, info = push_votes_to_github()
+    if not ok:
+        return jsonify({"ok": False, "error": info}), 500
+
+    return jsonify({"ok": True, "path": info})
+
+
+if name == "main":
     port = int(os.environ.get("PORT", 5000))
     app.run(host="0.0.0.0", port=port)
