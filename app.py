@@ -88,6 +88,7 @@ def validate_init_data(init_data: str) -> dict | None:
 def is_subscribed(user_id: int) -> bool:
     """
     Проверяет через Telegram Bot API, подписан ли пользователь на CHANNEL_ID.
+    Бот должен быть администратором канала, иначе Telegram может отказать в проверке.
     """
     url = f"https://api.telegram.org/bot{BOT_TOKEN}/getChatMember"
     try:
@@ -108,6 +109,7 @@ def is_subscribed(user_id: int) -> bool:
 def calc_totals(votes: dict) -> dict:
     """
     Считает общие суммы голосов по каждой номинации и кандидату.
+    Формат на выходе: {"best_photo": {"bp1": 3, "bp2": 1}, ...}
     """
     totals: dict[str, dict[str, int]] = {}
     for user_votes in votes.values():
@@ -125,15 +127,15 @@ def push_votes_to_github() -> tuple[bool, str]:
     """
     if not GITHUB_TOKEN or not GITHUB_REPO or not GITHUB_BACKUP_PATH:
         return False, "missing_github_env"
-
-    votes = load_votes()
+votes = load_votes()
     payload_obj = {
         "votes": votes,
         "totals": calc_totals(votes),
     }
     raw_bytes = json.dumps(payload_obj, ensure_ascii=False, indent=2).encode("utf-8")
     content_b64 = base64.b64encode(raw_bytes).decode("ascii")
-api_url = f"https://api.github.com/repos/{GITHUB_REPO}/contents/{GITHUB_BACKUP_PATH}"
+
+    api_url = f"https://api.github.com/repos/{GITHUB_REPO}/contents/{GITHUB_BACKUP_PATH}"
     headers = {
         "Authorization": f"Bearer {GITHUB_TOKEN}",
         "Accept": "application/vnd.github+json",
@@ -186,7 +188,11 @@ def index():
 @app.route("/api/state", methods=["GET", "OPTIONS"])
 def api_state():
     """
-    Возвращает текущее состояние для пользователя.
+    Возвращает текущее состояние для пользователя:
+    - авторизован ли через Telegram (authorized)
+    - подписан ли на @AeroflotNord (subscribed)
+    - его личные голоса (user_votes)
+    - общую статистику по всем голосам (totals)
     """
     if request.method == "OPTIONS":
         return "", 204
@@ -220,7 +226,10 @@ def api_state():
 @app.route("/api/vote", methods=["POST", "OPTIONS"])
 def api_vote():
     """
-    Принимает голос в номинации и сохраняет в votes.json.
+    Принимает голос в номинации:
+    1) проверяет initData;
+    2) проверяет подписку на @AeroflotNord;
+    3) перезаписывает голос пользователя в этой номинации (1 голос на номинацию от 1 юзера).
     """
     if request.method == "OPTIONS":
         return "", 204
@@ -244,8 +253,7 @@ def api_vote():
 
     if not isinstance(nom_id, str) or not isinstance(cand_id, str) or not nom_id or not cand_id:
         return jsonify({"ok": False, "error": "bad_request"}), 400
-
-    votes = load_votes()
+votes = load_votes()
     votes.setdefault(user_id, {})
     votes[user_id][nom_id] = cand_id
     save_votes(votes)
@@ -260,12 +268,13 @@ def api_vote():
 @app.route("/api/backup-github", methods=["POST", "GET", "OPTIONS"])
 def api_backup_github():
     """
-    Защищённый эндпоинт для запуска ежечасного бэкапа votes.json в GitHub.
+    Защищённый эндпоинт для запуска бэкапа votes.json в GitHub.
     Ключ можно передать в заголовке X-Backup-Secret или в query-параметре ?secret=...
     """
     if request.method == "OPTIONS":
         return "", 204
-provided_secret = (
+
+    provided_secret = (
         request.headers.get("X-Backup-Secret", "").strip()
         or request.args.get("secret", "").strip()
     )
