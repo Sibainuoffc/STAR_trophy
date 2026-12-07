@@ -8,7 +8,7 @@ from urllib.parse import parse_qsl
 from flask import Flask, jsonify, request
 import requests
 
-app = Flask(name)
+app = Flask(__name__)
 
 # Настройки проекта
 BOT_TOKEN = "9252503586:AAF8GaHiZ4XAfPOauNEyuX4uLemQdr3r8Rg"
@@ -22,7 +22,7 @@ GITHUB_BACKUP_PATH = os.environ.get("GITHUB_BACKUP_PATH", "backups/votes.json").
 BACKUP_SECRET = os.environ.get("BACKUP_SECRET", "").strip()
 
 # Путь к файлу votes.json рядом с app.py
-BASE_DIR = os.path.dirname(os.path.abspath(file))
+BASE_DIR = os.path.dirname(os.path.abspath(__file__))
 VOTES_FILE = os.path.join(BASE_DIR, "votes.json")
 
 
@@ -133,7 +133,7 @@ def push_votes_to_github() -> tuple[bool, str]:
     }
     raw_bytes = json.dumps(payload_obj, ensure_ascii=False, indent=2).encode("utf-8")
     content_b64 = base64.b64encode(raw_bytes).decode("ascii")
-    api_url = f"https://api.github.com/repos/{GITHUB_REPO}/contents/{GITHUB_BACKUP_PATH}"
+api_url = f"https://api.github.com/repos/{GITHUB_REPO}/contents/{GITHUB_BACKUP_PATH}"
     headers = {
         "Authorization": f"Bearer {GITHUB_TOKEN}",
         "Accept": "application/vnd.github+json",
@@ -265,7 +265,7 @@ def api_backup_github():
     """
     if request.method == "OPTIONS":
         return "", 204
-        provided_secret = (
+provided_secret = (
         request.headers.get("X-Backup-Secret", "").strip()
         or request.args.get("secret", "").strip()
     )
@@ -279,6 +279,6 @@ def api_backup_github():
     return jsonify({"ok": True, "path": info})
 
 
-if name == "main":
+if __name__ == "__main__":
     port = int(os.environ.get("PORT", 5000))
     app.run(host="0.0.0.0", port=port)
