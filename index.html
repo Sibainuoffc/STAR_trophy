@@ -1,0 +1,211 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Споттерская Премия 2026</title>
+  <script src="https://telegram.org/js/telegram-web-app.js"></script>
+  <style>
+    :root {
+      --bg: #fdfbff;
+      --p1: #3b1d5e;
+      --p2: #6d35a3;
+      --ps: #f3ebfc;
+      --r1: #e85d75;
+      --rs: #fff0f3;
+      --w: #ffffff;
+      --t: #231436;
+      --m: #6f5d85;
+      --b: #e8dcf5;
+    }
+    * { box-sizing: border-box; margin: 0; padding: 0; font-family: Segoe UI, Arial, sans-serif; }
+    body { background: var(--bg); color: var(--t); padding: 16px 14px 44px; }
+    .hero {
+      background: linear-gradient(135deg, var(--p1), var(--p2) 65%, var(--r1));
+      color: var(--w);
+      border-radius: 20px;
+      padding: 20px 18px;
+      margin-bottom: 14px;
+    }
+    .tag { font-size: 12px; opacity: .9; letter-spacing: .4px; }
+    .hero h1 { font-size: 22px; margin: 6px 0; }
+    .hero p { font-size: 14px; opacity: .95; margin-bottom: 12px; line-height: 1.4; }
+    .bar { height: 7px; background: rgba(255,255,255,.25); border-radius: 99px; overflow: hidden; margin-top: 6px; }
+    .fill { height: 100%; width: 0%; background: var(--w); transition: .3s; }
+    .ch-box {
+      background: var(--w);
+      border: 1.5px solid var(--b);
+      border-radius: 14px;
+      padding: 12px 14px;
+      margin-bottom: 14px;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 10px;
+    }
+    .ch-box span { font-size: 13px; color: var(--m); }
+    .ch-box strong { color: var(--p1); display: block; font-size: 14px; }
+    .ch-link {
+      background: var(--rs);
+      color: var(--r1);
+      border: 1px solid var(--r1);
+      text-decoration: none;
+      padding: 8px 12px;
+      border-radius: 10px;
+      font-weight: 700;
+      font-size: 12px;
+      white-space: nowrap;
+    }
+    .card {
+      background: var(--w);
+      border: 1.5px solid var(--b);
+      border-radius: 16px;
+      margin-bottom: 10px;
+      overflow: hidden;
+    }
+    .card.voted { border-color: var(--r1); }
+    .head {
+      width: 100%;
+      background: var(--w);
+      border: none;
+      padding: 14px 16px;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      text-align: left;
+      cursor: pointer;
+      gap: 10px;
+    }
+    .head h3 { font-size: 15px; color: var(--p1); }
+    .head small { color: var(--m); display: block; margin-top: 2px; }
+    .badge {
+      font-size: 11px;
+      font-weight: 700;
+      padding: 4px 9px;
+      border-radius: 99px;
+      background: var(--ps);
+      color: var(--p2);
+      white-space: nowrap;
+    }
+    .card.voted .badge { background: var(--rs); color: var(--r1); }
+    .body { display: none; padding: 0 14px 14px; background: #fcfaff; border-top: 1px solid var(--b); }
+    .card.open .body { display: block; }
+    .item { background: var(--w); border: 1px solid var(--b); border-radius: 12px; overflow: hidden; margin-top: 10px; }
+    .item img { width: 100%; height: 200px; object-fit: cover; display: block; background: var(--ps); }
+    .info { padding: 10px 12px; }
+    .row { display: flex; justify-content: space-between; font-weight: 700; font-size: 14px; color: var(--p1); }
+    .desc { font-size: 12px; color: var(--m); margin: 4px 0 8px; }
+    .btn {
+      width: 100%;
+      padding: 9px;
+      border-radius: 10px;
+      border: 1.5px solid var(--p2);
+      background: var(--w);
+      color: var(--p2);
+      font-weight: 700;
+      cursor: pointer;
+    }
+    .btn.sel {
+      background: linear-gradient(135deg, var(--p2), var(--r1));
+      color: var(--w);
+      border-color: transparent;
+    }
+  </style>
+</head>
+<body>
+  <section class="hero">
+    <div class="tag">10 – 31 ДЕКАБРЯ • ИТОГИ ГОДА</div>
+    <h1>Споттерская Премия 2026</h1>
+    <p>Голосуй в каждой номинации за лучшие кадры сезона. 31 декабря — подведение итогов и подарки.</p>
+    <div style="display:flex;justify-content:space-between;font-size:12px;font-weight:700;">
+      <span>Прогресс</span><span id="ptxt">0 из 7</span>
+    </div>
+    <div class="bar"><div class="fill" id="pfill"></div></div>
+  </section>
+
+  <div class="ch-box">
+    <div>
+      <span>Официальный канал премии</span>
+      <strong>@AeroflotNord</strong>
+    </div>
+    <a class="ch-link" href="https://t.me/AeroflotNord" target="_blank">Открыть канал</a>
+  </div>
+
+  <div id="list"></div>
+
+  <script>
+    const tg = window.Telegram?.WebApp;
+    if (tg) { tg.ready(); tg.expand(); }
+
+    const NOMS = [
+      { id: "best_photo", title: "1. Кадр года", sub: "Главный снимок сезона", c: [
+        { id: "bp1", a: "@spotter_1", d: "Пример карточки №1", p: "https://images.unsplash.com/photo-1436491865332-7a61a109cc05?auto=format&fit=crop&w=800&q=80" },
+        { id: "bp2", a: "@spotter_2", d: "Пример карточки №2", p: "https://images.unsplash.com/photo-1569154941061-e231b4725ef1?auto=format&fit=crop&w=800&q=80" }
+      ]},
+      { id: "best_spotting", title: "2. Споттинг года", sub: "Лучший выезд", c: [
+        { id: "bs1", a: "@spotter_3", d: "Пример выезда", p: "https://images.unsplash.com/photo-1540962351504-03099e0a754b?auto=format&fit=crop&w=800&q=80" }
+      ]},
+      { id: "traveler", title: "3. Споттер-путешественник", sub: "Дальний маршрут", c: [
+        { id: "tr1", a: "@spotter_4", d: "Поездка за кадром", p: "https://images.unsplash.com/photo-1464037866556-6812c9d1c72e?auto=format&fit=crop&w=800&q=80" }
+      ]},
+      { id: "rare_hunter", title: "4. Охотник за редкостью", sub: "Редкий борт или ливрея", c: [
+        { id: "rh1", a: "@spotter_5", d: "Редкий объект", p: "https://images.unsplash.com/photo-1517976487492-5750f3195933?auto=format&fit=crop&w=800&q=80" }
+      ]},
+      { id: "discovery", title: "5. Открытие года", sub: "Прогресс в сезоне", c: [
+        { id: "dc1", a: "@spotter_6", d: "Открытие сезона", p: "https://images.unsplash.com/photo-1508614589041-895b88991e3e?auto=format&fit=crop&w=800&q=80" }
+      ]},
+      { id: "hardcore", title: "6. Хардкор-споттер", sub: "Съемка в лютый холод или непогоду", c: [
+        { id: "hc1", a: "@spotter_7", d: "Хардкор-съемка", p: "https://images.unsplash.com/photo-1474302770737-173ee21bab63?auto=format&fit=crop&w=800&q=80" }
+      ]},
+      { id: "meme_fail", title: "7. Мем / Фейл года", sub: "Курьез сезона", c: [
+        { id: "mf1", a: "@spotter_8", d: "Фейл на съемке", p: "https://images.unsplash.com/photo-1520437358207-323b43b50729?auto=format&fit=crop&w=800&q=80" }
+      ]}
+    ];
+
+    const STORAGE_KEY = "spotter_award_2026_votes";
+    let votes = JSON.parse(localStorage.getItem(STORAGE_KEY) || "{}");
+    let openId = "best_photo";
+
+    function vote(nomId, candId) {
+      votes[nomId] = candId;
+      localStorage.setItem(STORAGE_KEY, JSON.stringify(votes));
+      render();
+    }
+
+    function render() {
+      const cnt = Object.keys(votes).length;
+      document.getElementById("ptxt").textContent = `${cnt} из ${NOMS.length}`;
+      document.getElementById("pfill").style.width = `${(cnt / NOMS.length) * 100}%`;
+
+      const el = document.getElementById("list");
+      el.innerHTML = "";
+      NOMS.forEach(n => {
+        const sel = votes[n.id];
+        const isOpen = openId === n.id;
+        const div = document.createElement("div");
+        div.className = `card ${sel ? "voted" : ""} ${isOpen ? "open" : ""}`;
+        div.innerHTML = `
+          <button class="head" onclick="openId = openId === '${n.id}' ? null : '${n.id}'; render();">
+            <div><h3>${n.title}</h3><small>${n.sub}</small></div>
+            <span class="badge">${sel ? "Готово" : n.c.length + " фото"}</span>
+          </button>
+          <div class="body">${n.c.map(x => {
+            const active = sel === x.id;
+            const count = active ? 1 : 0;
+            return `<div class="item">
+              <img src="${x.p}" alt="${x.a}" loading="lazy" />
+<div class="info">
+                <div class="row"><span>${x.a}</span><span>Ваш выбор: ${count}</span></div>
+                <div class="desc">${x.d}</div>
+                <button class="btn ${active ? "sel" : ""}" onclick="vote('${n.id}','${x.id}')">${active ? "✓ Выбрано" : "Голосовать"}</button>
+              </div>
+            </div>`;
+          }).join("")}</div>`;
+        el.appendChild(div);
+      });
+    }
+
+    render();
+  </script>
+</body>
+</html>
