@@ -116,7 +116,45 @@
     }
 
     .ch-link:hover { background: var(--r1); color: var(--w); transform: translateY(-1px); }
-    .ch-link:active { transform: scale(0.96); }
+
+    .alert {
+      display: none;
+      background: #fff3f6;
+      border: 1.5px solid rgba(232, 83, 114, 0.5);
+      border-radius: 16px;
+      padding: 14px;
+      margin-bottom: 14px;
+      box-shadow: var(--shadow);
+      animation: fadeUp 0.3s ease both;
+    }
+
+    .alert.show { display: block; }
+    .alert strong { display: block; color: var(--r1); font-size: 14px; margin-bottom: 4px; }
+    .alert p { font-size: 12.5px; color: var(--t); line-height: 1.4; margin-bottom: 10px; }
+
+    .alert-actions { display: flex; gap: 8px; flex-wrap: wrap; }
+
+    .sub-btn {
+      background: var(--r1);
+      color: var(--w);
+      border: none;
+      border-radius: 10px;
+      padding: 8px 12px;
+      font-size: 12.5px;
+      font-weight: 700;
+      cursor: pointer;
+      text-decoration: none;
+    }
+.check-btn {
+      background: var(--w);
+      color: var(--p1);
+      border: 1.5px solid var(--b);
+      border-radius: 10px;
+      padding: 8px 12px;
+      font-size: 12.5px;
+      font-weight: 700;
+      cursor: pointer;
+    }
 
     .card {
       background: var(--w);
@@ -125,7 +163,7 @@
       margin-bottom: 12px;
       overflow: hidden;
       box-shadow: var(--shadow);
-      transition: border-color 0.25s ease, transform 0.2s ease;
+      transition: border-color 0.25s ease;
       animation: fadeUp 0.5s ease both;
     }
 
@@ -142,9 +180,8 @@
       text-align: left;
       cursor: pointer;
       gap: 12px;
-      transition: background 0.2s ease;
     }
-.head:hover { background: #fdfaff; }
+
     .head h3 { font-size: 15px; color: var(--p1); }
     .head small { color: var(--m); display: block; margin-top: 2px; font-size: 12.5px; }
 
@@ -157,7 +194,6 @@
       border-radius: 99px;
       background: var(--ps);
       color: var(--p2);
-      transition: background 0.25s ease, color 0.25s ease;
     }
 
     .card.voted .badge { background: var(--rs); color: var(--r1); }
@@ -177,16 +213,8 @@
     }
 
     .card.open .collapse { grid-template-rows: 1fr; }
-
-    .collapse-inner {
-      overflow: hidden;
-      background: #fcf9ff;
-    }
-
-    .body {
-      padding: 4px 14px 16px;
-      border-top: 1px solid var(--b);
-    }
+    .collapse-inner { overflow: hidden; background: #fcf9ff; }
+    .body { padding: 4px 14px 16px; border-top: 1px solid var(--b); }
 
     .item {
       background: var(--w);
@@ -209,8 +237,8 @@
 
     .info { padding: 12px 13px; }
     .row { display: flex; justify-content: space-between; align-items: center; font-weight: 700; font-size: 14px; color: var(--p1); gap: 8px; }
-    .pick-tag { font-size: 12px; color: var(--m); font-weight: 600; }
-    .desc { font-size: 12.5px; color: var(--m); margin: 5px 0 10px; line-height: 1.35; }
+    .cnt-tag { font-size: 12px; color: var(--m); font-weight: 700; background: var(--ps); padding: 3px 8px; border-radius: 99px; }
+    .desc { font-size: 12.5px; color: var(--m); margin: 6px 0 10px; line-height: 1.35; }
 
     .btn {
       width: 100%;
@@ -225,8 +253,9 @@
       transition: all 0.22s cubic-bezier(0.22, 1, 0.36, 1);
     }
 
-    .btn:hover { background: var(--ps); }
-    .btn:active { transform: scale(0.97); }
+    .btn:hover:not(:disabled) { background: var(--ps); }
+    .btn:active:not(:disabled) { transform: scale(0.97); }
+    .btn:disabled { opacity: 0.65; cursor: not-allowed; }
 
     .btn.sel {
       background: linear-gradient(135deg, var(--p2), var(--r1));
@@ -255,66 +284,152 @@
     </div>
     <a class="ch-link" href="https://t.me/AeroflotNord" target="_blank">Открыть канал</a>
   </div>
+<div class="alert" id="alertBox">
+    <strong id="alertTitle">Нужна подписка на @AeroflotNord</strong>
+    <p id="alertText">Чтобы засчитать голос, подпишись на официальный канал премии и нажми «Проверить подписку».</p>
+    <div class="alert-actions">
+      <a class="sub-btn" href="https://t.me/AeroflotNord" target="_blank">Подписаться</a>
+      <button class="check-btn" onclick="syncState()">Проверить подписку</button>
+    </div>
+  </div>
 
   <div id="list"></div>
 
   <script>
+    const API_BASE = "https://star-trophy.onrender.com";
+    const FALLBACK_IMG = "./photos/bp1.jpg";
+
     const tg = window.Telegram?.WebApp;
     if (tg) {
       tg.ready();
       tg.expand();
     }
-
-    const FALLBACK_IMG = "https://images.unsplash.com/photo-1436491865332-7a61a109cc05?auto=format&fit=crop&w=800&q=80";
+    const initData = tg?.initData || "";
 
     const NOMS = [
       { id: "best_photo", title: "1. Кадр года", sub: "Главный снимок сезона", c: [
-        { id: "bp1", a: "@spotter_1", d: "Пример карточки №1", p: "https://images.unsplash.com/photo-1436491865332-7a61a109cc05?auto=format&fit=crop&w=800&q=80" },
-        { id: "bp2", a: "@spotter_2", d: "Пример карточки №2", p: "https://images.unsplash.com/photo-1569154941061-e231b4725ef1?auto=format&fit=crop&w=800&q=80" }
-]},
+        { id: "bp1", a: "@spotter_1", d: "Кадр из подборки", p: "./photos/bp1.jpg" },
+        { id: "bp2", a: "@spotter_2", d: "Пример карточки №2", p: "./photos/bp1.jpg" }
+      ]},
       { id: "best_spotting", title: "2. Споттинг года", sub: "Лучший выезд", c: [
-        { id: "bs1", a: "@spotter_3", d: "Пример выезда", p: "https://images.unsplash.com/photo-1540962351504-03099e0a754b?auto=format&fit=crop&w=800&q=80" }
+        { id: "bs1", a: "@spotter_3", d: "Пример выезда", p: "./photos/bp1.jpg" }
       ]},
       { id: "traveler", title: "3. Споттер-путешественник", sub: "Дальний маршрут", c: [
-        { id: "tr1", a: "@spotter_4", d: "Поездка за кадром", p: "https://images.unsplash.com/photo-1464037866556-6812c9d1c72e?auto=format&fit=crop&w=800&q=80" }
+        { id: "tr1", a: "@spotter_4", d: "Поездка за кадром", p: "./photos/bp1.jpg" }
       ]},
       { id: "rare_hunter", title: "4. Охотник за редкостью", sub: "Редкий борт или ливрея", c: [
-        { id: "rh1", a: "@spotter_5", d: "Редкий объект", p: "https://images.unsplash.com/photo-1517976487492-5750f3195933?auto=format&fit=crop&w=800&q=80" }
+        { id: "rh1", a: "@spotter_5", d: "Редкий объект", p: "./photos/bp1.jpg" }
       ]},
       { id: "discovery", title: "5. Открытие года", sub: "Прогресс в сезоне", c: [
-        { id: "dc1", a: "@spotter_6", d: "Открытие сезона", p: "https://images.unsplash.com/photo-1508614589041-895b88991e3e?auto=format&fit=crop&w=800&q=80" }
+        { id: "dc1", a: "@spotter_6", d: "Открытие сезона", p: "./photos/bp1.jpg" }
       ]},
       { id: "hardcore", title: "6. Хардкор-споттер", sub: "Съемка в лютый холод или непогоду", c: [
-        { id: "hc1", a: "@spotter_7", d: "Хардкор-съемка", p: "https://images.unsplash.com/photo-1474302770737-173ee21bab63?auto=format&fit=crop&w=800&q=80" }
+        { id: "hc1", a: "@spotter_7", d: "Хардкор-съемка", p: "./photos/bp1.jpg" }
       ]},
       { id: "meme_fail", title: "7. Мем / Фейл года", sub: "Курьез сезона", c: [
-        { id: "mf1", a: "@spotter_8", d: "Фейл на съемке", p: "https://images.unsplash.com/photo-1520437358207-323b43b50729?auto=format&fit=crop&w=800&q=80" }
+        { id: "mf1", a: "@spotter_8", d: "Фейл на съемке", p: "./photos/bp1.jpg" }
       ]}
     ];
 
-    const STORAGE_KEY = "spotter_award_2026_votes";
-    let votes = JSON.parse(localStorage.getItem(STORAGE_KEY) || "{}");
+    let state = {
+      authorized: false,
+      subscribed: false,
+      user_votes: {},
+      totals: {}
+    };
     let openId = "best_photo";
+    let busyKey = null;
 
-    function vote(nomId, candId) {
-      votes[nomId] = candId;
-      localStorage.setItem(STORAGE_KEY, JSON.stringify(votes));
-      if (tg?.HapticFeedback) {
-        tg.HapticFeedback.impactOccurred("light");
+    function showAlert(title, text) {
+      document.getElementById("alertTitle").textContent = title;
+      document.getElementById("alertText").textContent = text;
+      document.getElementById("alertBox").classList.add("show");
+    }
+
+    function hideAlert() {
+      document.getElementById("alertBox").classList.remove("show");
+    }
+
+    async function syncState() {
+      try {
+        const res = await fetch(`${API_BASE}/api/state`, {
+          headers: { "X-Telegram-Init-Data": initData }
+        });
+        const data = await res.json();
+        state = {
+          authorized: Boolean(data.authorized),
+          subscribed: Boolean(data.subscribed),
+          user_votes: data.user_votes || {},
+          totals: data.totals || {}
+        };
+
+        if (!state.authorized) {
+          showAlert("Откройте премию в Telegram", "Голосовать можно только через мини-приложение в Telegram.");
+        } else if (!state.subscribed) {
+          showAlert("Нужна подписка на @AeroflotNord", "Подпишись на канал премии, чтобы твой голос засчитался.");
+        } else {
+          hideAlert();
+        }
+      } catch (e) {
+        showAlert("Сервер просыпается или недоступен", "Подожди несколько секунд и нажми «Проверить подписку».");
       }
       render();
     }
 
+    async function vote(nomId, candId) {
+      if (!initData) {
+        showAlert("Откройте премию в Telegram", "В обычном браузере нет авторизации Telegram.");
+        return;
+      }
+
+      busyKey = `${nomId}:${candId}`;
+      render();
+
+      try {
+const res = await fetch(`${API_BASE}/api/vote`, {
+          method: "POST",
+          headers: {
+            "Content-Type": "application/json",
+            "X-Telegram-Init-Data": initData
+          },
+          body: JSON.stringify({ nomination_id: nomId, candidate_id: candId })
+        });
+        const data = await res.json();
+
+        if (res.status === 403 && data.error === "not_subscribed") {
+          state.subscribed = false;
+          showAlert("Нужна подписка на @AeroflotNord", "Подпишись на канал @AeroflotNord и попробуй снова.");
+          tg?.HapticFeedback?.notificationOccurred("warning");
+        } else if (res.ok && data.ok) {
+          state.subscribed = true;
+          state.user_votes = data.user_votes || {};
+          state.totals = data.totals || {};
+          hideAlert();
+          tg?.HapticFeedback?.impactOccurred("light");
+        } else {
+          showAlert("Не удалось сохранить голос", "Проверь подключение и попробуй ещё раз.");
+        }
+      } catch (e) {
+        showAlert("Ошибка соединения с сервером", "Попробуй ещё раз через пару секунд.");
+      } finally {
+        busyKey = null;
+        render();
+      }
+    }
+
     function render() {
-      const cnt = Object.keys(votes).length;
+      const cnt = Object.keys(state.user_votes || {}).length;
       document.getElementById("ptxt").textContent = `${cnt} из ${NOMS.length}`;
       document.getElementById("pfill").style.width = `${(cnt / NOMS.length) * 100}%`;
 
       const el = document.getElementById("list");
       el.innerHTML = "";
+
       NOMS.forEach((n, idx) => {
-        const sel = votes[n.id];
+        const sel = state.user_votes?.[n.id];
         const isOpen = openId === n.id;
+        const nomTotals = state.totals?.[n.id] || {};
+
         const div = document.createElement("div");
         div.className = `card ${sel ? "voted" : ""} ${isOpen ? "open" : ""}`;
         div.style.animationDelay = `${Math.min(idx * 0.04, 0.24)}s`;
@@ -334,17 +449,19 @@
               <div class="body">
                 ${n.c.map(x => {
                   const active = sel === x.id;
+                  const votesCount = nomTotals[x.id] || 0;
+                  const isBusy = busyKey === `${n.id}:${x.id}`;
                   return `
                     <div class="item">
                       <img src="${x.p}" alt="${x.a}" loading="lazy" onerror="this.onerror=null;this.src='${FALLBACK_IMG}';" />
                       <div class="info">
                         <div class="row">
                           <span>${x.a}</span>
-                          <span class="pick-tag">${active ? "Выбрано" : "Кандидат"}</span>
+                          <span class="cnt-tag">${votesCount} гол.</span>
                         </div>
                         <div class="desc">${x.d}</div>
-                        <button class="btn ${active ? "sel" : ""}" onclick="vote('${n.id}','${x.id}')">
-${active ? "✓ Голос сохранён" : "Голосовать"}
+                        <button class="btn ${active ? "sel" : ""}" ${isBusy ? "disabled" : ""} onclick="vote('${n.id}','${x.id}')">
+                          ${isBusy ? "Сохраняем..." : (active ? "✓ Голос сохранён" : "Голосовать")}
                         </button>
                       </div>
                     </div>
@@ -359,6 +476,8 @@ ${active ? "✓ Голос сохранён" : "Голосовать"}
     }
 
     render();
+    syncState();
   </script>
 </body>
 </html>
+
