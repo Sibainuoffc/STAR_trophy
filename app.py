@@ -128,15 +128,15 @@ def push_votes_to_github() -> tuple[bool, str]:
     if not GITHUB_TOKEN or not GITHUB_REPO or not GITHUB_BACKUP_PATH:
         return False, "missing_github_env"
 votes = load_votes()
-    payload_obj = {
+payload_obj = {
         "votes": votes,
         "totals": calc_totals(votes),
     }
-    raw_bytes = json.dumps(payload_obj, ensure_ascii=False, indent=2).encode("utf-8")
+raw_bytes = json.dumps(payload_obj, ensure_ascii=False, indent=2).encode("utf-8")
     content_b64 = base64.b64encode(raw_bytes).decode("ascii")
 
-    api_url = f"https://api.github.com/repos/{GITHUB_REPO}/contents/{GITHUB_BACKUP_PATH}"
-    headers = {
+api_url = f"https://api.github.com/repos/{GITHUB_REPO}/contents/{GITHUB_BACKUP_PATH}"
+headers = {
         "Authorization": f"Bearer {GITHUB_TOKEN}",
         "Accept": "application/vnd.github+json",
         "X-GitHub-Api-Version": "2022-11-28",
