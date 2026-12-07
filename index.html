@@ -251,11 +251,11 @@
       font-weight: 700;
       font-size: 13.5px;
       cursor: pointer;
-      transition: background 0.2s ease, color 0.2s ease, border-color 0.2s ease, opacity 0.2s ease;
+      transition: background 0.18s ease, color 0.18s ease, border-color 0.18s ease, opacity 0.18s ease;
     }
 
     .btn:hover:not(:disabled) { background: var(--ps); }
-    .btn:disabled { opacity: 0.65; cursor: not-allowed; }
+    .btn:disabled { opacity: 0.72; cursor: not-allowed; }
 
     .btn.sel {
       background: linear-gradient(135deg, var(--p2), var(--r1));
@@ -338,32 +338,63 @@
       totals: {}
     };
     let openId = "best_photo";
-    let busyKey = null;
-    let firstRender = true;
+    let isSubmitting = false;
 
     function showAlert(title, text) {
-      const box = document.getElementById("alertBox");
-      const prevHeight = box.getBoundingClientRect().height;
-      const scrollBefore = window.scrollY;
-
       document.getElementById("alertTitle").textContent = title;
       document.getElementById("alertText").textContent = text;
-      box.classList.add("show");
-
-      const nextHeight = box.getBoundingClientRect().height;
-      if (nextHeight !== prevHeight) {
-        window.scrollTo({ top: Math.max(0, scrollBefore + (nextHeight - prevHeight)), behavior: "instant" });
-      }
+      document.getElementById("alertBox").classList.add("show");
     }
 
     function hideAlert() {
-      const box = document.getElementById("alertBox");
-      if (!box.classList.contains("show")) return;
-      const prevHeight = box.getBoundingClientRect().height;
-      const scrollBefore = window.scrollY;
+      document.getElementById("alertBox").classList.remove("show");
+    }
 
-      box.classList.remove("show");
-      window.scrollTo({ top: Math.max(0, scrollBefore - prevHeight), behavior: "instant" });
+    function updateProgress() {
+      const cnt = Object.keys(state.user_votes || {}).length;
+      document.getElementById("ptxt").textContent = `${cnt} из ${NOMS.length}`;
+      document.getElementById("pfill").style.width = `${(cnt / NOMS.length) * 100}%`;
+    }
+
+    function updateCardUI(nomId, busyCandId = null) {
+      const nom = NOMS.find(item => item.id === nomId);
+      const card = document.querySelector(`.card[data-nom="${nomId}"]`);
+      if (!nom || !card) return;
+
+      const sel = state.user_votes?.[nomId];
+      const nomTotals = state.totals?.[nomId] || {};
+
+      card.classList.toggle("voted", Boolean(sel));
+      card.classList.toggle("open", openId === nomId);
+
+      const badge = card.querySelector(".badge");
+      if (badge) {
+        badge.textContent = sel ? "Готово" : `${nom.c.length} фото`;
+      }
+
+      nom.c.forEach(cand => {
+        const itemEl = card.querySelector(`.item[data-cand="${cand.id}"]`);
+        if (!itemEl) return;
+
+        const cntTag = itemEl.querySelector(".cnt-tag");
+        if (cntTag) {
+          cntTag.textContent = `${nomTotals[cand.id] || 0} гол.`;
+        }
+
+        const btn = itemEl.querySelector(".btn");
+if (btn) {
+          const active = sel === cand.id;
+          const isBusy = busyCandId === cand.id;
+          btn.classList.toggle("sel", active);
+          btn.disabled = isSubmitting;
+          btn.textContent = isBusy ? "Сохраняем..." : (active ? "✓ Голос сохранён" : "Голосовать");
+        }
+      });
+    }
+
+    function updateAllCards() {
+      updateProgress();
+      NOMS.forEach(n => updateCardUI(n.id, null));
     }
 
     async function syncState() {
@@ -381,7 +412,7 @@
 
         if (!state.authorized) {
           showAlert("Откройте премию в Telegram", "Голосовать можно только через мини-приложение в Telegram.");
-} else if (!state.subscribed) {
+        } else if (!state.subscribed) {
           showAlert("Нужна подписка на @AeroflotNord", "Подпишись на канал премии, чтобы твой голос засчитался.");
         } else {
           hideAlert();
@@ -389,19 +420,18 @@
       } catch (e) {
         showAlert("Сервер просыпается или недоступен", "Подожди несколько секунд и нажми «Проверить подписку».");
       }
-      render();
+      updateAllCards();
     }
 
     async function vote(nomId, candId) {
+      if (isSubmitting) return;
       if (!initData) {
         showAlert("Откройте премию в Telegram", "В обычном браузере нет авторизации Telegram.");
         return;
       }
 
-      const scrollY = window.scrollY;
-      busyKey = `${nomId}:${candId}`;
-      render();
-      window.scrollTo({ top: scrollY, behavior: "instant" });
+      isSubmitting = true;
+      updateCardUI(nomId, candId);
 
       try {
         const res = await fetch(`${API_BASE}/api/vote`, {
@@ -430,24 +460,20 @@
       } catch (e) {
         showAlert("Ошибка соединения с сервером", "Попробуй ещё раз через пару секунд.");
       } finally {
-        busyKey = null;
-        render();
-        window.scrollTo({ top: scrollY, behavior: "instant" });
+        isSubmitting = false;
+        updateAllCards();
       }
     }
 
     function toggleCard(id) {
-      const scrollY = window.scrollY;
       openId = openId === id ? null : id;
-      render();
-      window.scrollTo({ top: scrollY, behavior: "instant" });
+      NOMS.forEach(n => {
+        const card = document.querySelector(`.card[data-nom="${n.id}"]`);
+        if (card) card.classList.toggle("open", openId === n.id);
+      });
     }
 
-    function render() {
-      const cnt = Object.keys(state.user_votes || {}).length;
-      document.getElementById("ptxt").textContent = `${cnt} из ${NOMS.length}`;
-      document.getElementById("pfill").style.width = `${(cnt / NOMS.length) * 100}%`;
-
+    function renderInitial() {
       const el = document.getElementById("list");
       el.innerHTML = "";
 
@@ -457,16 +483,15 @@
         const nomTotals = state.totals?.[n.id] || {};
 
         const div = document.createElement("div");
-        div.className = `card ${sel ? "voted" : ""} ${isOpen ? "open" : ""} ${firstRender ? "anim-init" : ""}`;
-        if (firstRender) {
-          div.style.animationDelay = `${Math.min(idx * 0.04, 0.24)}s`;
-        }
+        div.className = `card ${sel ? "voted" : ""} ${isOpen ? "open" : ""} anim-init`;
+        div.dataset.nom = n.id;
+        div.style.animationDelay = `${Math.min(idx * 0.04, 0.24)}s`;
         div.innerHTML = `
           <button class="head" onclick="toggleCard('${n.id}')">
             <div>
               <h3>${n.title}</h3>
               <small>${n.sub}</small>
-            </div>
+</div>
             <div class="head-right">
               <span class="badge">${sel ? "Готово" : n.c.length + " фото"}</span>
               <span class="chev">▼</span>
@@ -478,18 +503,17 @@
                 ${n.c.map(x => {
                   const active = sel === x.id;
                   const votesCount = nomTotals[x.id] || 0;
-                  const isBusy = busyKey === `${n.id}:${x.id}`;
                   return `
-                    <div class="item">
+                    <div class="item" data-cand="${x.id}">
                       <img src="${x.p}" alt="${x.a}" loading="lazy" onerror="this.onerror=null;this.src='${FALLBACK_IMG}';" />
-<div class="info">
+                      <div class="info">
                         <div class="row">
                           <span>${x.a}</span>
                           <span class="cnt-tag">${votesCount} гол.</span>
                         </div>
                         <div class="desc">${x.d}</div>
-                        <button class="btn ${active ? "sel" : ""}" ${isBusy ? "disabled" : ""} onclick="vote('${n.id}','${x.id}')">
-                          ${isBusy ? "Сохраняем..." : (active ? "✓ Голос сохранён" : "Голосовать")}
+                        <button class="btn ${active ? "sel" : ""}" onclick="vote('${n.id}','${x.id}')">
+                          ${active ? "✓ Голос сохранён" : "Голосовать"}
                         </button>
                       </div>
                     </div>
@@ -502,10 +526,10 @@
         el.appendChild(div);
       });
 
-      firstRender = false;
+      updateProgress();
     }
 
-    render();
+    renderInitial();
     syncState();
   </script>
 </body>
