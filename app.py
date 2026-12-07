@@ -133,7 +133,7 @@ payload_obj = {
         "totals": calc_totals(votes),
     }
 raw_bytes = json.dumps(payload_obj, ensure_ascii=False, indent=2).encode("utf-8")
-    content_b64 = base64.b64encode(raw_bytes).decode("ascii")
+content_b64 = base64.b64encode(raw_bytes).decode("ascii")
 
 api_url = f"https://api.github.com/repos/{GITHUB_REPO}/contents/{GITHUB_BACKUP_PATH}"
 headers = {
