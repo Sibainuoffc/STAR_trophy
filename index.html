@@ -85,7 +85,7 @@
       width: 0%;
       background: linear-gradient(90deg, #ffffff, #ffe3e9);
       border-radius: 99px;
-      transition: width 0.4s cubic-bezier(0.22, 1, 0.36, 1);
+      transition: width 0.35s ease;
     }
 
     .ch-box {
@@ -114,10 +114,9 @@
       font-weight: 700;
       font-size: 12px;
       white-space: nowrap;
-      transition: transform 0.18s ease, background 0.2s ease, color 0.2s ease;
     }
 
-    .ch-link:hover { background: var(--r1); color: var(--w); transform: translateY(-1px); }
+    .ch-link:hover { background: var(--r1); color: var(--w); }
 
     .alert {
       display: none;
@@ -179,6 +178,7 @@
       text-align: left;
       cursor: pointer;
       gap: 12px;
+      -webkit-tap-highlight-color: transparent;
     }
 
     .head h3 { font-size: 15px; color: var(--p1); }
@@ -200,7 +200,7 @@
     .chev {
       font-size: 12px;
       color: var(--m);
-      transition: transform 0.3s cubic-bezier(0.22, 1, 0.36, 1);
+      transition: transform 0.28s ease;
     }
 
     .card.open .chev { transform: rotate(180deg); color: var(--p2); }
@@ -208,7 +208,7 @@
     .collapse {
       display: grid;
       grid-template-rows: 0fr;
-      transition: grid-template-rows 0.35s cubic-bezier(0.22, 1, 0.36, 1);
+      transition: grid-template-rows 0.3s ease;
     }
 
     .card.open .collapse { grid-template-rows: 1fr; }
@@ -246,15 +246,20 @@
       font-weight: 700;
       font-size: 13.5px;
       cursor: pointer;
+      touch-action: manipulation;
+      -webkit-tap-highlight-color: transparent;
+      transform: translateZ(0);
     }
 
-    .btn:disabled { opacity: 0.78; cursor: not-allowed; }
+    .btn.pending {
+      opacity: 0.65;
+      pointer-events: none;
+    }
 
     .btn.sel {
-      background: linear-gradient(135deg, var(--p2), var(--r1));
+      background: #582499;
       color: var(--w);
-      border-color: transparent;
-      box-shadow: 0 6px 16px rgba(232, 83, 114, 0.28);
+      border-color: #582499;
     }
   </style>
 </head>
@@ -281,12 +286,13 @@
   <div class="alert" id="alertBox">
     <strong id="alertTitle">Нужна подписка на @AeroflotNord</strong>
     <p id="alertText">Чтобы засчитать голос, подпишись на официальный канал премии и нажми «Проверить подписку».</p>
-    <div class="alert-actions">
+<div class="alert-actions">
       <a class="sub-btn" href="https://t.me/AeroflotNord" target="_blank">Подписаться</a>
       <button class="check-btn" onclick="syncState()">Проверить подписку</button>
     </div>
   </div>
-<div id="list"></div>
+
+  <div id="list"></div>
 
   <script>
     const API_BASE = "https://star-trophy.onrender.com";
@@ -349,18 +355,11 @@
       document.getElementById("pfill").style.width = `${(cnt / NOMS.length) * 100}%`;
     }
 
-    function setNominationBusy(nomId, busyCandId) {
-      const nom = NOMS.find(item => item.id === nomId);
+    function setNominationPending(nomId, pending) {
       const card = document.querySelector(`.card[data-nom="${nomId}"]`);
-      if (!nom || !card) return;
-
-      nom.c.forEach(cand => {
-        const btn = card.querySelector(`.item[data-cand="${cand.id}"] .btn`);
-        if (!btn) return;
-        btn.disabled = Boolean(busyCandId);
-        if (busyCandId === cand.id) {
-          btn.textContent = "Сохраняем...";
-        }
+      if (!card) return;
+      card.querySelectorAll(".btn").forEach(btn => {
+        btn.classList.toggle("pending", pending);
       });
     }
 
@@ -373,7 +372,6 @@
       const nomTotals = state.totals?.[nomId] || {};
 
       card.classList.toggle("voted", Boolean(sel));
-      card.classList.toggle("open", openId === nomId);
 
       const badge = card.querySelector(".badge");
       if (badge) {
@@ -393,7 +391,7 @@
 const btn = itemEl.querySelector(".btn");
         if (btn) {
           const active = sel === cand.id;
-          btn.disabled = isSubmitting;
+          btn.classList.remove("pending");
           btn.classList.toggle("sel", active);
           const nextText = active ? "✓ Голос сохранён" : "Голосовать";
           if (btn.textContent !== nextText) btn.textContent = nextText;
@@ -440,7 +438,7 @@ const btn = itemEl.querySelector(".btn");
       }
 
       isSubmitting = true;
-      setNominationBusy(nomId, candId);
+      setNominationPending(nomId, true);
 
       try {
         const res = await fetch(`${API_BASE}/api/vote`, {
@@ -456,14 +454,12 @@ const btn = itemEl.querySelector(".btn");
         if (res.status === 403 && data.error === "not_subscribed") {
           state.subscribed = false;
           showAlert("Нужна подписка на @AeroflotNord", "Подпишись на канал @AeroflotNord и попробуй снова.");
-          tg?.HapticFeedback?.notificationOccurred("warning");
         } else if (res.ok && data.ok) {
           state.subscribed = true;
           state.user_votes = data.user_votes || {};
           state.totals = data.totals || {};
           hideAlert();
           updateProgress();
-          tg?.HapticFeedback?.impactOccurred("light");
         } else {
           showAlert("Не удалось сохранить голос", "Проверь подключение и попробуй ещё раз.");
         }
@@ -498,12 +494,12 @@ const btn = itemEl.querySelector(".btn");
         div.style.animationDelay = `${Math.min(idx * 0.04, 0.24)}s`;
         div.innerHTML = `
           <button class="head" onclick="toggleCard('${n.id}')">
-<div>
+            <div>
               <h3>${n.title}</h3>
               <small>${n.sub}</small>
             </div>
             <div class="head-right">
-              <span class="badge">${sel ? "Готово" : n.c.length + " фото"}</span>
+<span class="badge">${sel ? "Готово" : n.c.length + " фото"}</span>
               <span class="chev">▼</span>
             </div>
           </button>
