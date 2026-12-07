@@ -38,6 +38,10 @@
       to { opacity: 1; transform: translateY(0); }
     }
 
+    .anim-init {
+      animation: fadeUp 0.45s ease both;
+    }
+
     .hero {
       background: linear-gradient(135deg, var(--p1) 0%, var(--p2) 58%, var(--r1) 100%);
       color: var(--w);
@@ -45,7 +49,6 @@
       padding: 22px 18px;
       margin-bottom: 14px;
       box-shadow: 0 14px 32px rgba(54, 24, 89, 0.22);
-      animation: fadeUp 0.45s ease both;
     }
 
     .tag {
@@ -82,7 +85,7 @@
       width: 0%;
       background: linear-gradient(90deg, #ffffff, #ffe3e9);
       border-radius: 99px;
-      transition: width 0.45s cubic-bezier(0.22, 1, 0.36, 1);
+      transition: width 0.4s cubic-bezier(0.22, 1, 0.36, 1);
     }
 
     .ch-box {
@@ -96,7 +99,6 @@
       align-items: center;
       gap: 10px;
       box-shadow: var(--shadow);
-      animation: fadeUp 0.5s ease both;
     }
 
     .ch-box span { font-size: 12px; color: var(--m); display: block; }
@@ -125,7 +127,6 @@
       padding: 14px;
       margin-bottom: 14px;
       box-shadow: var(--shadow);
-      animation: fadeUp 0.3s ease both;
     }
 
     .alert.show { display: block; }
@@ -164,7 +165,6 @@
       overflow: hidden;
       box-shadow: var(--shadow);
       transition: border-color 0.25s ease;
-      animation: fadeUp 0.5s ease both;
     }
 
     .card.voted { border-color: var(--r1); }
@@ -194,6 +194,7 @@
       border-radius: 99px;
       background: var(--ps);
       color: var(--p2);
+      transition: background 0.2s ease, color 0.2s ease;
     }
 
     .card.voted .badge { background: var(--rs); color: var(--r1); }
@@ -222,10 +223,10 @@
       border-radius: 14px;
       overflow: hidden;
       margin-top: 12px;
-      transition: transform 0.22s ease, box-shadow 0.22s ease;
+      transition: box-shadow 0.22s ease;
     }
 
-    .item:hover { transform: translateY(-2px); box-shadow: 0 8px 20px rgba(54, 24, 89, 0.08); }
+    .item:hover { box-shadow: 0 8px 20px rgba(54, 24, 89, 0.08); }
 
     .item img {
       width: 100%;
@@ -250,11 +251,10 @@
       font-weight: 700;
       font-size: 13.5px;
       cursor: pointer;
-      transition: all 0.22s cubic-bezier(0.22, 1, 0.36, 1);
+      transition: background 0.2s ease, color 0.2s ease, border-color 0.2s ease, opacity 0.2s ease;
     }
 
     .btn:hover:not(:disabled) { background: var(--ps); }
-    .btn:active:not(:disabled) { transform: scale(0.97); }
     .btn:disabled { opacity: 0.65; cursor: not-allowed; }
 
     .btn.sel {
@@ -266,7 +266,7 @@
   </style>
 </head>
 <body>
-  <section class="hero">
+  <section class="hero anim-init">
     <div class="tag">10 – 31 ДЕКАБРЯ • ИТОГИ ГОДА</div>
     <h1>Споттерская Премия 2026</h1>
     <p>Голосуй в каждой номинации за лучшие кадры сезона. 31 декабря — подведение итогов и подарки.</p>
@@ -277,7 +277,7 @@
     <div class="bar"><div class="fill" id="pfill"></div></div>
   </section>
 
-  <div class="ch-box">
+  <div class="ch-box anim-init">
     <div>
       <span>Официальный канал премии</span>
       <strong>@AeroflotNord</strong>
@@ -339,15 +339,31 @@
     };
     let openId = "best_photo";
     let busyKey = null;
+    let firstRender = true;
 
     function showAlert(title, text) {
+      const box = document.getElementById("alertBox");
+      const prevHeight = box.getBoundingClientRect().height;
+      const scrollBefore = window.scrollY;
+
       document.getElementById("alertTitle").textContent = title;
       document.getElementById("alertText").textContent = text;
-      document.getElementById("alertBox").classList.add("show");
+      box.classList.add("show");
+
+      const nextHeight = box.getBoundingClientRect().height;
+      if (nextHeight !== prevHeight) {
+        window.scrollTo({ top: Math.max(0, scrollBefore + (nextHeight - prevHeight)), behavior: "instant" });
+      }
     }
 
     function hideAlert() {
-      document.getElementById("alertBox").classList.remove("show");
+      const box = document.getElementById("alertBox");
+      if (!box.classList.contains("show")) return;
+      const prevHeight = box.getBoundingClientRect().height;
+      const scrollBefore = window.scrollY;
+
+      box.classList.remove("show");
+      window.scrollTo({ top: Math.max(0, scrollBefore - prevHeight), behavior: "instant" });
     }
 
     async function syncState() {
@@ -365,7 +381,7 @@
 
         if (!state.authorized) {
           showAlert("Откройте премию в Telegram", "Голосовать можно только через мини-приложение в Telegram.");
-        } else if (!state.subscribed) {
+} else if (!state.subscribed) {
           showAlert("Нужна подписка на @AeroflotNord", "Подпишись на канал премии, чтобы твой голос засчитался.");
         } else {
           hideAlert();
@@ -382,11 +398,13 @@
         return;
       }
 
+      const scrollY = window.scrollY;
       busyKey = `${nomId}:${candId}`;
       render();
+      window.scrollTo({ top: scrollY, behavior: "instant" });
 
       try {
-const res = await fetch(`${API_BASE}/api/vote`, {
+        const res = await fetch(`${API_BASE}/api/vote`, {
           method: "POST",
           headers: {
             "Content-Type": "application/json",
@@ -414,7 +432,15 @@ const res = await fetch(`${API_BASE}/api/vote`, {
       } finally {
         busyKey = null;
         render();
+        window.scrollTo({ top: scrollY, behavior: "instant" });
       }
+    }
+
+    function toggleCard(id) {
+      const scrollY = window.scrollY;
+      openId = openId === id ? null : id;
+      render();
+      window.scrollTo({ top: scrollY, behavior: "instant" });
     }
 
     function render() {
@@ -431,10 +457,12 @@ const res = await fetch(`${API_BASE}/api/vote`, {
         const nomTotals = state.totals?.[n.id] || {};
 
         const div = document.createElement("div");
-        div.className = `card ${sel ? "voted" : ""} ${isOpen ? "open" : ""}`;
-        div.style.animationDelay = `${Math.min(idx * 0.04, 0.24)}s`;
+        div.className = `card ${sel ? "voted" : ""} ${isOpen ? "open" : ""} ${firstRender ? "anim-init" : ""}`;
+        if (firstRender) {
+          div.style.animationDelay = `${Math.min(idx * 0.04, 0.24)}s`;
+        }
         div.innerHTML = `
-          <button class="head" onclick="openId = openId === '${n.id}' ? null : '${n.id}'; render();">
+          <button class="head" onclick="toggleCard('${n.id}')">
             <div>
               <h3>${n.title}</h3>
               <small>${n.sub}</small>
@@ -454,7 +482,7 @@ const res = await fetch(`${API_BASE}/api/vote`, {
                   return `
                     <div class="item">
                       <img src="${x.p}" alt="${x.a}" loading="lazy" onerror="this.onerror=null;this.src='${FALLBACK_IMG}';" />
-                      <div class="info">
+<div class="info">
                         <div class="row">
                           <span>${x.a}</span>
                           <span class="cnt-tag">${votesCount} гол.</span>
@@ -473,6 +501,8 @@ const res = await fetch(`${API_BASE}/api/vote`, {
         `;
         el.appendChild(div);
       });
+
+      firstRender = false;
     }
 
     render();
@@ -480,4 +510,3 @@ const res = await fetch(`${API_BASE}/api/vote`, {
   </script>
 </body>
 </html>
-
