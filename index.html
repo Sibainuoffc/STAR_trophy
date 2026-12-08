@@ -7,35 +7,65 @@
   <script src="https://telegram.org/js/telegram-web-app.js"></script>
   <style>
     :root {
-      --bg: #faf7ff;
-      --p1: #361859;
-      --p2: #6b2fb3;
-      --ps: #f2e8ff;
+      --bg-dark: #101218;
+      --bg-mid: #171a24;
+      --surface: rgba(25, 28, 39, 0.88);
+      --surface-elev: rgba(34, 38, 53, 0.94);
+      --surface-inner: rgba(17, 20, 29, 0.72);
+      --p1: #4c1d95;
+      --p2: #8b5cf6;
+      --p-bright: #a855f7;
+      --p-glow: rgba(168, 85, 247, 0.42);
+      --p-soft: rgba(139, 92, 246, 0.16);
       --r1: #e85372;
       --r2: #ff7b93;
-      --rs: #fff0f4;
-      --w: #ffffff;
-      --t: #211233;
-      --m: #6d5b85;
-      --b: #e6d8f7;
-      --shadow: 0 10px 28px rgba(54, 24, 89, 0.08);
+      --rs: rgba(232, 83, 114, 0.16);
+      --t: #f4f5fa;
+      --m: #9ca3b8;
+      --b: rgba(148, 163, 184, 0.16);
+      --b-hover: rgba(168, 85, 247, 0.36);
+      --shadow: 0 14px 34px rgba(0, 0, 0, 0.38);
     }
 
-    * { box-sizing: border-box; margin: 0; padding: 0; font-family: "Segoe UI", system-ui, -apple-system, Arial, sans-serif; }
+    * {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+      font-family: "Segoe UI", system-ui, -apple-system, Arial, sans-serif;
+    }
 
     body {
       background:
-        radial-gradient(circle at top right, rgba(232, 83, 114, 0.12), transparent 42%),
-        radial-gradient(circle at top left, rgba(107, 47, 179, 0.14), transparent 45%),
-        var(--bg);
+        radial-gradient(circle at 85% 4%, rgba(232, 83, 114, 0.14), transparent 38%),
+        radial-gradient(circle at 12% 8%, rgba(139, 92, 246, 0.2), transparent 44%),
+        radial-gradient(circle at 50% 100%, rgba(109, 40, 217, 0.12), transparent 52%),
+        linear-gradient(165deg, var(--bg-dark) 0%, var(--bg-mid) 52%, #13121d 100%);
+      background-attachment: fixed;
       color: var(--t);
-      padding: 16px 14px 48px;
+      padding: 16px 14px 52px;
       min-height: 100vh;
+      overflow-x: hidden;
     }
 
     @keyframes fadeUp {
-      from { opacity: 0; transform: translateY(10px); }
+      from { opacity: 0; transform: translateY(12px); }
       to { opacity: 1; transform: translateY(0); }
+    }
+
+    @keyframes alertSlide {
+      from { opacity: 0; transform: translateY(-6px) scale(0.99); }
+      to { opacity: 1; transform: translateY(0) scale(1); }
+    }
+
+    @keyframes votePop {
+      0% { transform: scale(1); }
+      45% { transform: scale(1.018); }
+      100% { transform: scale(1); }
+    }
+
+    @keyframes sheenSweep {
+      0% { transform: translateX(-120%) skewX(-18deg); }
+      100% { transform: translateX(240%) skewX(-18deg); }
     }
 
     .anim-init {
@@ -43,39 +73,69 @@
     }
 
     .hero {
-      background: linear-gradient(135deg, var(--p1) 0%, var(--p2) 58%, var(--r1) 100%);
-      color: var(--w);
-      border-radius: 22px;
+      position: relative;
+      overflow: hidden;
+      background: linear-gradient(130deg, #241042 0%, #4c1d95 48%, #7e22ce 82%, #be185d 118%);
+      color: #ffffff;
+      border: 1px solid rgba(216, 180, 254, 0.24);
+      border-radius: 24px;
       padding: 22px 18px;
       margin-bottom: 14px;
-      box-shadow: 0 14px 32px rgba(54, 24, 89, 0.22);
+      box-shadow: 0 18px 40px rgba(0, 0, 0, 0.45), 0 0 28px rgba(139, 92, 246, 0.18);
+    }
+
+    .hero::after {
+      content: "";
+      position: absolute;
+      top: 0;
+      left: 0;
+      width: 45%;
+      height: 100%;
+      background: linear-gradient(90deg, transparent, rgba(255, 255, 255, 0.14), transparent);
+      animation: sheenSweep 6.5s ease-in-out infinite;
+      pointer-events: none;
     }
 
     .tag {
       display: inline-block;
       font-size: 11px;
       font-weight: 700;
-      letter-spacing: 0.6px;
-      background: rgba(255, 255, 255, 0.16);
-      padding: 5px 10px;
+      letter-spacing: 0.7px;
+      background: rgba(15, 17, 24, 0.34);
+      border: 1px solid rgba(255, 255, 255, 0.18);
+      backdrop-filter: blur(8px);
+      padding: 5px 11px;
       border-radius: 99px;
       margin-bottom: 10px;
     }
 
-    .hero h1 { font-size: 23px; line-height: 1.2; margin-bottom: 6px; }
-    .hero p { font-size: 14px; opacity: 0.95; line-height: 1.45; margin-bottom: 14px; }
+    .hero h1 {
+      font-size: 24px;
+      line-height: 1.2;
+      margin-bottom: 6px;
+      letter-spacing: -0.2px;
+    }
+
+    .hero p {
+      font-size: 14px;
+      color: rgba(255, 255, 255, 0.92);
+      line-height: 1.45;
+      margin-bottom: 14px;
+    }
 
     .prog-top {
       display: flex;
       justify-content: space-between;
       font-size: 12px;
       font-weight: 700;
-      margin-bottom: 6px;
+      margin-bottom: 7px;
+      color: rgba(255, 255, 255, 0.95);
     }
 
     .bar {
-      height: 8px;
-      background: rgba(255, 255, 255, 0.24);
+      height: 9px;
+      background: rgba(10, 12, 18, 0.38);
+      border: 1px solid rgba(255, 255, 255, 0.12);
       border-radius: 99px;
       overflow: hidden;
     }
@@ -83,93 +143,168 @@
     .fill {
       height: 100%;
       width: 0%;
-      background: linear-gradient(90deg, #ffffff, #ffe3e9);
+      background: linear-gradient(90deg, #e9d5ff, #ffffff, #fbcfe8);
       border-radius: 99px;
-      transition: width 0.35s ease;
+      box-shadow: 0 0 12px rgba(233, 213, 255, 0.65);
+      transition: width 0.4s cubic-bezier(0.22, 1, 0.36, 1);
     }
 
     .ch-box {
-      background: var(--w);
+      background: var(--surface);
+      backdrop-filter: blur(12px);
       border: 1.5px solid var(--b);
-      border-radius: 16px;
-      padding: 12px 14px;
+      border-radius: 18px;
+      padding: 13px 15px;
       margin-bottom: 14px;
       display: flex;
       justify-content: space-between;
       align-items: center;
       gap: 10px;
       box-shadow: var(--shadow);
+      transition: border-color 0.25s ease, transform 0.25s ease;
     }
 
-    .ch-box span { font-size: 12px; color: var(--m); display: block; }
-    .ch-box strong { color: var(--p1); font-size: 14px; }
+    .ch-box:hover {
+      border-color: var(--b-hover);
+      transform: translateY(-1px);
+    }
+
+    .ch-box span {
+      font-size: 12px;
+      color: var(--m);
+      display: block;
+    }
+
+    .ch-box strong {
+      color: #e9d5ff;
+      font-size: 14px;
+      letter-spacing: 0.2px;
+    }
 
     .ch-link {
-      background: var(--rs);
-      color: var(--r1);
-      border: 1.5px solid rgba(232, 83, 114, 0.45);
+      background: var(--p-soft);
+      color: #d8b4fe;
+      border: 1.5px solid rgba(168, 85, 247, 0.45);
       text-decoration: none;
-      padding: 8px 13px;
+      padding: 8px 14px;
       border-radius: 12px;
       font-weight: 700;
       font-size: 12px;
       white-space: nowrap;
+      transition: background 0.22s ease, color 0.22s ease, transform 0.18s ease, box-shadow 0.22s ease;
     }
 
-    .ch-link:hover { background: var(--r1); color: var(--w); }
+    .ch-link:hover {
+      background: var(--p-bright);
+      color: #ffffff;
+      border-color: var(--p-bright);
+      box-shadow: 0 6px 18px var(--p-glow);
+      transform: translateY(-1px);
+    }
+
+    .ch-link:active {
+      transform: scale(0.97);
+    }
 
     .alert {
       display: none;
-      background: #fff3f6;
-      border: 1.5px solid rgba(232, 83, 114, 0.5);
-      border-radius: 16px;
-      padding: 14px;
+      background: rgba(39, 20, 34, 0.92);
+      backdrop-filter: blur(12px);
+      border: 1.5px solid rgba(232, 83, 114, 0.55);
+      border-radius: 18px;
+      padding: 14px 15px;
       margin-bottom: 14px;
       box-shadow: var(--shadow);
     }
 
-    .alert.show { display: block; }
-    .alert strong { display: block; color: var(--r1); font-size: 14px; margin-bottom: 4px; }
-    .alert p { font-size: 12.5px; color: var(--t); line-height: 1.4; margin-bottom: 10px; }
+    .alert.show {
+      display: block;
+      animation: alertSlide 0.28s cubic-bezier(0.22, 1, 0.36, 1) both;
+    }
 
-    .alert-actions { display: flex; gap: 8px; flex-wrap: wrap; }
+    .alert strong {
+      display: block;
+      color: #ff8fa6;
+      font-size: 14px;
+      margin-bottom: 4px;
+    }
+
+    .alert p {
+      font-size: 12.5px;
+      color: #e5e7eb;
+      line-height: 1.45;
+      margin-bottom: 10px;
+    }
+
+    .alert-actions {
+      display: flex;
+      gap: 8px;
+      flex-wrap: wrap;
+    }
 
     .sub-btn {
-      background: var(--r1);
-      color: var(--w);
+      background: linear-gradient(135deg, var(--r1), #c026d3);
+      color: #ffffff;
       border: none;
       border-radius: 10px;
-      padding: 8px 12px;
+      padding: 8px 13px;
       font-size: 12.5px;
       font-weight: 700;
       cursor: pointer;
       text-decoration: none;
+      transition: transform 0.18s ease, box-shadow 0.2s ease;
     }
-.check-btn {
-      background: var(--w);
-      color: var(--p1);
+
+    .sub-btn:hover {
+      transform: translateY(-1px);
+      box-shadow: 0 6px 16px rgba(232, 83, 114, 0.35);
+    }
+
+    .check-btn {
+      background: var(--surface-elev);
+      color: var(--t);
       border: 1.5px solid var(--b);
       border-radius: 10px;
-      padding: 8px 12px;
+      padding: 8px 13px;
       font-size: 12.5px;
       font-weight: 700;
       cursor: pointer;
+      transition: border-color 0.2s ease, background 0.2s ease, transform 0.18s ease;
+    }
+
+    .check-btn:hover {
+      border-color: var(--p-bright);
+      background: rgba(168, 85, 247, 0.15);
+    }
+
+    .check-btn:active {
+      transform: scale(0.97);
     }
 
     .card {
-      background: var(--w);
+      background: var(--surface);
+      backdrop-filter: blur(12px);
       border: 1.5px solid var(--b);
-      border-radius: 18px;
+      border-radius: 20px;
       margin-bottom: 12px;
       overflow: hidden;
       box-shadow: var(--shadow);
+      transition: border-color 0.28s ease, box-shadow 0.28s ease, transform 0.24s ease;
     }
 
-    .card.voted { border-color: var(--r1); }
+    .card:hover {
+      border-color: var(--b-hover);
+    }
+
+    .card.voted {
+      border-color: #a855f7;
+      box-shadow: 0 14px 32px rgba(0, 0, 0, 0.42), 0 0 0 1px rgba(168, 85, 247, 0.32), 0 0 22px rgba(139, 92, 246, 0.22);
+      animation: votePop 0.34s cubic-bezier(0.22, 1, 0.36, 1);
+    }
 
     .head {
       width: 100%;
-      background: var(--w);
+      background: transparent;
       border: none;
       padding: 15px 16px;
       display: flex;
@@ -179,87 +314,201 @@
       cursor: pointer;
       gap: 12px;
       -webkit-tap-highlight-color: transparent;
+      transition: background 0.2s ease;
     }
 
-    .head h3 { font-size: 15px; color: var(--p1); }
-    .head small { color: var(--m); display: block; margin-top: 2px; font-size: 12.5px; }
+    .head:hover {
+      background: rgba(255, 255, 255, 0.025);
+    }
 
-    .head-right { display: flex; align-items: center; gap: 8px; flex-shrink: 0; }
+    .head h3 {
+      font-size: 15.5px;
+      color: var(--t);
+      transition: color 0.22s ease;
+    }
+
+    .card.voted .head h3 {
+      color: #e9d5ff;
+    }
+
+    .head small {
+      color: var(--m);
+      display: block;
+      margin-top: 2px;
+      font-size: 12.5px;
+    }
+
+    .head-right {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      flex-shrink: 0;
+    }
 
     .badge {
       font-size: 11px;
       font-weight: 700;
-      padding: 5px 10px;
+      padding: 5px 11px;
       border-radius: 99px;
-      background: var(--ps);
-      color: var(--p2);
+      background: rgba(148, 163, 184, 0.14);
+      color: #cbd5e1;
+      border: 1px solid rgba(148, 163, 184, 0.16);
+      transition: background 0.25s ease, color 0.25s ease, border-color 0.25s ease;
     }
 
-    .card.voted .badge { background: var(--rs); color: var(--r1); }
+    .card.voted .badge {
+      background: rgba(168, 85, 247, 0.22);
+      color: #e9d5ff;
+      border-color: rgba(192, 132, 252, 0.55);
+    }
 
     .chev {
       font-size: 12px;
       color: var(--m);
-      transition: transform 0.28s ease;
+      transition: transform 0.28s cubic-bezier(0.22, 1, 0.36, 1), color 0.25s ease;
     }
 
-    .card.open .chev { transform: rotate(180deg); color: var(--p2); }
+    .card.open .chev {
+      transform: rotate(180deg);
+      color: #c084fc;
+    }
 
     .collapse {
       display: grid;
       grid-template-rows: 0fr;
-      transition: grid-template-rows 0.3s ease;
+      transition: grid-template-rows 0.32s cubic-bezier(0.22, 1, 0.36, 1);
     }
 
-    .card.open .collapse { grid-template-rows: 1fr; }
-    .collapse-inner { overflow: hidden; background: #fcf9ff; }
-    .body { padding: 4px 14px 16px; border-top: 1px solid var(--b); }
+    .card.open .collapse {
+      grid-template-rows: 1fr;
+    }
+
+    .collapse-inner {
+      overflow: hidden;
+      background: var(--surface-inner);
+    }
+
+    .body {
+      padding: 4px 14px 16px;
+      border-top: 1px solid var(--b);
+    }
 
     .item {
-      background: var(--w);
-      border: 1px solid var(--b);
-      border-radius: 14px;
+      background: var(--surface-elev);
+      border: 1.5px solid var(--b);
+      border-radius: 16px;
       overflow: hidden;
       margin-top: 12px;
+      transition: border-color 0.25s ease, box-shadow 0.25s ease, transform 0.22s ease;
+    }
+
+    .item:hover {
+      border-color: rgba(168, 85, 247, 0.35);
+      transform: translateY(-2px);
+    }
+
+    .item.voted-item {
+      border-color: #a855f7;
+      box-shadow: 0 0 0 1px rgba(168, 85, 247, 0.35), 0 10px 24px rgba(126, 34, 206, 0.28);
+      animation: votePop 0.32s cubic-bezier(0.22, 1, 0.36, 1);
     }
 
     .item img {
       width: 100%;
-      height: 210px;
+      height: 215px;
       object-fit: cover;
       display: block;
-      background: var(--ps);
+      background: #1e1b2e;
+      transition: transform 0.45s cubic-bezier(0.22, 1, 0.36, 1);
     }
 
-    .info { padding: 12px 13px; }
-    .row { display: flex; justify-content: space-between; align-items: center; font-weight: 700; font-size: 14px; color: var(--p1); gap: 8px; }
-    .cnt-tag { font-size: 12px; color: var(--m); font-weight: 700; background: var(--ps); padding: 3px 8px; border-radius: 99px; }
-    .desc { font-size: 12.5px; color: var(--m); margin: 6px 0 10px; line-height: 1.35; }
+    .item:hover img {
+      transform: scale(1.025);
+    }
+
+    .info {
+      padding: 12px 13px;
+    }
+
+    .row {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      font-weight: 700;
+      font-size: 14px;
+      color: var(--t);
+      gap: 8px;
+    }
+
+    .cnt-tag {
+      font-size: 12px;
+      color: #d8b4fe;
+      font-weight: 700;
+      background: rgba(139, 92, 246, 0.16);
+      border: 1px solid rgba(168, 85, 247, 0.25);
+      padding: 3px 9px;
+      border-radius: 99px;
+      transition: background 0.22s ease, color 0.22s ease;
+    }
+
+    .item.voted-item .cnt-tag {
+      background: rgba(168, 85, 247, 0.32);
+      color: #ffffff;
+      border-color: rgba(216, 180, 254, 0.55);
+    }
+
+    .desc {
+      font-size: 12.5px;
+      color: var(--m);
+      margin: 6px 0 11px;
+      line-height: 1.4;
+    }
 
     .btn {
       width: 100%;
       padding: 10px 12px;
       border-radius: 12px;
-      border: 1.5px solid var(--p2);
-      background: var(--w);
-      color: var(--p2);
+      border: 1.5px solid rgba(168, 85, 247, 0.65);
+      background: rgba(139, 92, 246, 0.1);
+      color: #e9d5ff;
       font-weight: 700;
       font-size: 13.5px;
       cursor: pointer;
       touch-action: manipulation;
       -webkit-tap-highlight-color: transparent;
       transform: translateZ(0);
+      transition: background 0.22s ease, color 0.22s ease, border-color 0.22s ease, box-shadow 0.22s ease, transform 0.16s ease;
+    }
+
+    .btn:hover {
+      background: rgba(168, 85, 247, 0.22);
+      border-color: #c084fc;
+      color: #ffffff;
+      box-shadow: 0 6px 16px rgba(139, 92, 246, 0.24);
+    }
+
+    .btn:active {
+      transform: scale(0.985);
     }
 
     .btn.pending {
-      opacity: 0.65;
+      opacity: 0.6;
       pointer-events: none;
     }
 
     .btn.sel {
-      background: #582499;
-      color: var(--w);
-      border-color: #582499;
+      background: linear-gradient(135deg, #7e22ce 0%, #9333ea 55%, #a855f7 100%);
+      color: #ffffff;
+      border-color: #d8b4fe;
+      box-shadow: 0 8px 20px rgba(147, 51, 234, 0.42);
+    }
+
+    @media (prefers-reduced-motion: reduce) {
+      *, *::before, *::after {
+        animation-duration: 0.01ms !important;
+        animation-iteration-count: 1 !important;
+        transition-duration: 0.01ms !important;
+      }
     }
   </style>
 </head>
@@ -286,7 +535,7 @@
   <div class="alert" id="alertBox">
     <strong id="alertTitle">Нужна подписка на @AeroflotNord</strong>
     <p id="alertText">Чтобы засчитать голос, подпишись на официальный канал премии и нажми «Проверить подписку».</p>
-<div class="alert-actions">
+    <div class="alert-actions">
       <a class="sub-btn" href="https://t.me/AeroflotNord" target="_blank">Подписаться</a>
       <button class="check-btn" onclick="syncState()">Проверить подписку</button>
     </div>
@@ -306,30 +555,29 @@
     const initData = tg?.initData || "";
 
     const NOMS = [
-  { id: "best_photo", title: "1. Кадр года", sub: "Лучший снимок сезона", c: [
-    { id: "bp1", a: "@spotter_1", d: "Кадр из подборки", p: "./photos/bp1.jpg" },
-    { id: "bp2", a: "@spotter_2", d: "Пример карточки #2", p: "./photos/bp1.jpg" }
-  ]},
-  { id: "best_spotting", title: "2. Композитор года", sub: "Лучшая творческая фотография", c: [
-    { id: "bs1", a: "@spotter_3", d: "Пример кадра", p: "./photos/bp1.jpg" }
-  ]},
-  { id: "traveler", title: "3. Споттер-путешественник", sub: "Самое большое количество посещённых аэропортов", c: [
-    { id: "tr1", a: "@spotter_4", d: "Поездка за кадром", p: "./photos/bp1.jpg" }
-  ]},
-  { id: "rare_hunter", title: "4. Охотник за редкостью", sub: "Редкий борт или ливрея", c: [
-    { id: "rh1", a: "@spotter_5", d: "Редкий объект", p: "./photos/bp1.jpg" }
-  ]},
-  { id: "discovery", title: "5. Открытие года", sub: "Прогресс в сезоне", c: [
-    { id: "dc1", a: "@spotter_6", d: "Открытие сезона", p: "./photos/bp1.jpg" }
-  ]},
-  { id: "hardcore", title: "6. Хардкор-споттинг", sub: "Съемка в экстремальных условиях", c: [
-    { id: "hc1", a: "@spotter_7", d: "Хардкор-съемка", p: "./photos/bp1.jpg" }
-  ]},
-  { id: "meme_fail", title: "7. Ночной споттинг", sub: "Снимок лайт-потом", c: [
-    { id: "mf1", a: "@spotter_8", d: "", p: "./photos/bp1.jpg" }
-  ]}
-];
-
+      { id: "best_photo", title: "1. Кадр года", sub: "Лучший снимок сезона", c: [
+        { id: "bp1", a: "@spotter_1", d: "Кадр из подборки", p: "./photos/bp1.jpg" },
+        { id: "bp2", a: "@spotter_2", d: "Пример карточки #2", p: "./photos/bp1.jpg" }
+      ]},
+      { id: "best_spotting", title: "2. Композитор года", sub: "Лучшая творческая фотография", c: [
+        { id: "bs1", a: "@spotter_3", d: "Пример кадра", p: "./photos/bp1.jpg" }
+      ]},
+      { id: "traveler", title: "3. Споттер-путешественник", sub: "Самое большое количество посещённых аэропортов", c: [
+        { id: "tr1", a: "@spotter_4", d: "Поездка за кадром", p: "./photos/bp1.jpg" }
+      ]},
+      { id: "rare_hunter", title: "4. Охотник за редкостью", sub: "Редкий борт или ливрея", c: [
+        { id: "rh1", a: "@spotter_5", d: "Редкий объект", p: "./photos/bp1.jpg" }
+      ]},
+      { id: "discovery", title: "5. Открытие года", sub: "Прогресс в сезоне", c: [
+        { id: "dc1", a: "@spotter_6", d: "Открытие сезона", p: "./photos/bp1.jpg" }
+      ]},
+      { id: "hardcore", title: "6. Хардкор-споттинг", sub: "Съемка в экстремальных условиях", c: [
+        { id: "hc1", a: "@spotter_7", d: "Хардкор-съемка", p: "./photos/bp1.jpg" }
+      ]},
+      { id: "meme_fail", title: "7. Ночной споттинг", sub: "Снимок лайт-потом", c: [
+        { id: "mf1", a: "@spotter_8", d: "", p: "./photos/bp1.jpg" }
+      ]}
+    ];
 
     let state = {
       authorized: false,
@@ -384,14 +632,17 @@
         const itemEl = card.querySelector(`.item[data-cand="${cand.id}"]`);
         if (!itemEl) return;
 
+        const active = sel === cand.id;
+        itemEl.classList.toggle("voted-item", active);
+
         const cntTag = itemEl.querySelector(".cnt-tag");
         if (cntTag) {
           const nextCnt = `${nomTotals[cand.id] || 0} гол.`;
           if (cntTag.textContent !== nextCnt) cntTag.textContent = nextCnt;
         }
-const btn = itemEl.querySelector(".btn");
+
+        const btn = itemEl.querySelector(".btn");
         if (btn) {
-          const active = sel === cand.id;
           btn.classList.remove("pending");
           btn.classList.toggle("sel", active);
           const nextText = active ? "✓ Голос сохранён" : "Голосовать";
@@ -500,7 +751,7 @@ const btn = itemEl.querySelector(".btn");
               <small>${n.sub}</small>
             </div>
             <div class="head-right">
-<span class="badge">${sel ? "Готово" : n.c.length + " фото"}</span>
+              <span class="badge">${sel ? "Готово" : n.c.length + " фото"}</span>
               <span class="chev">▼</span>
             </div>
           </button>
@@ -511,7 +762,752 @@ const btn = itemEl.querySelector(".btn");
                   const active = sel === x.id;
                   const votesCount = nomTotals[x.id] || 0;
                   return `
-                    <div class="item" data-cand="${x.id}">
+                    <div class="item ${active ? "voted-item" : ""}" data-cand="${x.id}">
+                      <img src="${x.p}" alt="${x.a}" loading="lazy" onerror="this.onerror=null;this.src='${FALLBACK_IMG}';" />
+                      <div class="info">
+                        <div class="row">
+                          <span>${x.a}</span>
+                          <span class="cnt-tag">${votesCount} гол.</span>
+                        </div>
+                        <div class="desc">${x.d}</div>
+                        <button class="btn ${active ? "sel" : ""}" onclick="vote('${n.id}','${x.id}')">
+                          ${active ? "✓ Голос сохранён" : "Голосовать"}
+                        </button>
+                      </div>
+                    </div>
+                  `;
+                }).join("")}
+              </div>
+            </div>
+          </div>
+        `;
+        el.appendChild(div);
+      });
+
+      updateProgress();
+    }
+
+    renderInitial();
+    syncState();
+  </script>
+</body>
+</html>
+
+      from { opacity: 0; transform: translateY(12px); }
+      to { opacity: 1; transform: translateY(0); }
+    }
+
+    @keyframes alertSlide {
+      from { opacity: 0; transform: translateY(-6px) scale(0.99); }
+      to { opacity: 1; transform: translateY(0) scale(1); }
+    }
+
+    @keyframes votePop {
+      0% { transform: scale(1); }
+      45% { transform: scale(1.018); }
+      100% { transform: scale(1); }
+    }
+
+    @keyframes sheenSweep {
+      0% { transform: translateX(-120%) skewX(-18deg); }
+      100% { transform: translateX(240%) skewX(-18deg); }
+    }
+
+    .anim-init {
+      animation: fadeUp 0.45s ease both;
+    }
+
+    .hero {
+      position: relative;
+      overflow: hidden;
+      background: linear-gradient(130deg, #241042 0%, #4c1d95 48%, #7e22ce 82%, #be185d 118%);
+      color: #ffffff;
+      border: 1px solid rgba(216, 180, 254, 0.24);
+      border-radius: 24px;
+      padding: 22px 18px;
+      margin-bottom: 14px;
+      box-shadow: 0 18px 40px rgba(0, 0, 0, 0.45), 0 0 28px rgba(139, 92, 246, 0.18);
+    }
+
+    .hero::after {
+      content: "";
+      position: absolute;
+      top: 0;
+      left: 0;
+      width: 45%;
+      height: 100%;
+      background: linear-gradient(90deg, transparent, rgba(255, 255, 255, 0.14), transparent);
+      animation: sheenSweep 6.5s ease-in-out infinite;
+      pointer-events: none;
+    }
+
+    .tag {
+      display: inline-block;
+      font-size: 11px;
+      font-weight: 700;
+      letter-spacing: 0.7px;
+      background: rgba(15, 17, 24, 0.34);
+      border: 1px solid rgba(255, 255, 255, 0.18);
+      backdrop-filter: blur(8px);
+      padding: 5px 11px;
+      border-radius: 99px;
+      margin-bottom: 10px;
+    }
+
+    .hero h1 {
+      font-size: 24px;
+      line-height: 1.2;
+      margin-bottom: 6px;
+      letter-spacing: -0.2px;
+    }
+
+    .hero p {
+      font-size: 14px;
+      color: rgba(255, 255, 255, 0.92);
+      line-height: 1.45;
+      margin-bottom: 14px;
+    }
+
+    .prog-top {
+      display: flex;
+      justify-content: space-between;
+      font-size: 12px;
+      font-weight: 700;
+      margin-bottom: 7px;
+      color: rgba(255, 255, 255, 0.95);
+    }
+
+    .bar {
+      height: 9px;
+      background: rgba(10, 12, 18, 0.38);
+      border: 1px solid rgba(255, 255, 255, 0.12);
+      border-radius: 99px;
+      overflow: hidden;
+    }
+
+    .fill {
+      height: 100%;
+      width: 0%;
+      background: linear-gradient(90deg, #e9d5ff, #ffffff, #fbcfe8);
+      border-radius: 99px;
+      box-shadow: 0 0 12px rgba(233, 213, 255, 0.65);
+      transition: width 0.4s cubic-bezier(0.22, 1, 0.36, 1);
+    }
+
+    .ch-box {
+      background: var(--surface);
+      backdrop-filter: blur(12px);
+      border: 1.5px solid var(--b);
+      border-radius: 18px;
+      padding: 13px 15px;
+      margin-bottom: 14px;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 10px;
+      box-shadow: var(--shadow);
+      transition: border-color 0.25s ease, transform 0.25s ease;
+    }
+
+    .ch-box:hover {
+      border-color: var(--b-hover);
+      transform: translateY(-1px);
+    }
+
+    .ch-box span {
+      font-size: 12px;
+      color: var(--m);
+      display: block;
+    }
+
+    .ch-box strong {
+      color: #e9d5ff;
+      font-size: 14px;
+      letter-spacing: 0.2px;
+    }
+
+    .ch-link {
+      background: var(--p-soft);
+      color: #d8b4fe;
+      border: 1.5px solid rgba(168, 85, 247, 0.45);
+      text-decoration: none;
+      padding: 8px 14px;
+      border-radius: 12px;
+      font-weight: 700;
+      font-size: 12px;
+      white-space: nowrap;
+      transition: background 0.22s ease, color 0.22s ease, transform 0.18s ease, box-shadow 0.22s ease;
+    }
+
+    .ch-link:hover {
+      background: var(--p-bright);
+      color: #ffffff;
+      border-color: var(--p-bright);
+      box-shadow: 0 6px 18px var(--p-glow);
+      transform: translateY(-1px);
+    }
+
+    .ch-link:active {
+      transform: scale(0.97);
+    }
+
+    .alert {
+      display: none;
+      background: rgba(39, 20, 34, 0.92);
+      backdrop-filter: blur(12px);
+      border: 1.5px solid rgba(232, 83, 114, 0.55);
+      border-radius: 18px;
+      padding: 14px 15px;
+      margin-bottom: 14px;
+      box-shadow: var(--shadow);
+    }
+
+    .alert.show {
+      display: block;
+      animation: alertSlide 0.28s cubic-bezier(0.22, 1, 0.36, 1) both;
+    }
+
+    .alert strong {
+      display: block;
+      color: #ff8fa6;
+      font-size: 14px;
+      margin-bottom: 4px;
+    }
+
+    .alert p {
+      font-size: 12.5px;
+      color: #e5e7eb;
+      line-height: 1.45;
+      margin-bottom: 10px;
+    }
+
+    .alert-actions {
+      display: flex;
+      gap: 8px;
+      flex-wrap: wrap;
+    }
+
+    .sub-btn {
+      background: linear-gradient(135deg, var(--r1), #c026d3);
+      color: #ffffff;
+      border: none;
+      border-radius: 10px;
+      padding: 8px 13px;
+      font-size: 12.5px;
+      font-weight: 700;
+      cursor: pointer;
+      text-decoration: none;
+      transition: transform 0.18s ease, box-shadow 0.2s ease;
+    }
+
+    .sub-btn:hover {
+      transform: translateY(-1px);
+      box-shadow: 0 6px 16px rgba(232, 83, 114, 0.35);
+    }
+
+    .check-btn {
+      background: var(--surface-elev);
+      color: var(--t);
+      border: 1.5px solid var(--b);
+      border-radius: 10px;
+      padding: 8px 13px;
+      font-size: 12.5px;
+      font-weight: 700;
+      cursor: pointer;
+      transition: border-color 0.2s ease, background 0.2s ease, transform 0.18s ease;
+    }
+
+    .check-btn:hover {
+      border-color: var(--p-bright);
+      background: rgba(168, 85, 247, 0.15);
+    }
+
+    .check-btn:active {
+      transform: scale(0.97);
+    }
+
+    .card {
+      background: var(--surface);
+      backdrop-filter: blur(12px);
+      border: 1.5px solid var(--b);
+      border-radius: 20px;
+      margin-bottom: 12px;
+      overflow: hidden;
+      box-shadow: var(--shadow);
+      transition: border-color 0.28s ease, box-shadow 0.28s ease, transform 0.24s ease;
+    }
+
+    .card:hover {
+      border-color: var(--b-hover);
+    }
+
+    .card.voted {
+      border-color: #a855f7;
+      box-shadow: 0 14px 32px rgba(0, 0, 0, 0.42), 0 0 0 1px rgba(168, 85, 247, 0.32), 0 0 22px rgba(139, 92, 246, 0.22);
+      animation: votePop 0.34s cubic-bezier(0.22, 1, 0.36, 1);
+    }
+
+    .head {
+      width: 100%;
+      background: transparent;
+      border: none;
+      padding: 15px 16px;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      text-align: left;
+      cursor: pointer;
+      gap: 12px;
+      -webkit-tap-highlight-color: transparent;
+      transition: background 0.2s ease;
+    }
+
+    .head:hover {
+      background: rgba(255, 255, 255, 0.025);
+    }
+
+    .head h3 {
+      font-size: 15.5px;
+      color: var(--t);
+      transition: color 0.22s ease;
+    }
+
+    .card.voted .head h3 {
+      color: #e9d5ff;
+    }
+
+    .head small {
+      color: var(--m);
+      display: block;
+      margin-top: 2px;
+      font-size: 12.5px;
+    }
+
+    .head-right {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      flex-shrink: 0;
+    }
+
+    .badge {
+      font-size: 11px;
+      font-weight: 700;
+      padding: 5px 11px;
+      border-radius: 99px;
+      background: rgba(148, 163, 184, 0.14);
+      color: #cbd5e1;
+      border: 1px solid rgba(148, 163, 184, 0.16);
+      transition: background 0.25s ease, color 0.25s ease, border-color 0.25s ease;
+    }
+
+    .card.voted .badge {
+      background: rgba(168, 85, 247, 0.22);
+      color: #e9d5ff;
+      border-color: rgba(192, 132, 252, 0.55);
+    }
+
+    .chev {
+      font-size: 12px;
+      color: var(--m);
+      transition: transform 0.28s cubic-bezier(0.22, 1, 0.36, 1), color 0.25s ease;
+    }
+
+    .card.open .chev {
+      transform: rotate(180deg);
+      color: #c084fc;
+    }
+
+    .collapse {
+      display: grid;
+      grid-template-rows: 0fr;
+      transition: grid-template-rows 0.32s cubic-bezier(0.22, 1, 0.36, 1);
+    }
+
+    .card.open .collapse {
+      grid-template-rows: 1fr;
+    }
+
+    .collapse-inner {
+      overflow: hidden;
+      background: var(--surface-inner);
+    }
+
+    .body {
+      padding: 4px 14px 16px;
+      border-top: 1px solid var(--b);
+    }
+
+    .item {
+      background: var(--surface-elev);
+      border: 1.5px solid var(--b);
+      border-radius: 16px;
+      overflow: hidden;
+      margin-top: 12px;
+      transition: border-color 0.25s ease, box-shadow 0.25s ease, transform 0.22s ease;
+    }
+
+    .item:hover {
+      border-color: rgba(168, 85, 247, 0.35);
+      transform: translateY(-2px);
+    }
+
+    .item.voted-item {
+      border-color: #a855f7;
+      box-shadow: 0 0 0 1px rgba(168, 85, 247, 0.35), 0 10px 24px rgba(126, 34, 206, 0.28);
+      animation: votePop 0.32s cubic-bezier(0.22, 1, 0.36, 1);
+    }
+
+    .item img {
+      width: 100%;
+      height: 215px;
+      object-fit: cover;
+      display: block;
+      background: #1e1b2e;
+      transition: transform 0.45s cubic-bezier(0.22, 1, 0.36, 1);
+    }
+
+    .item:hover img {
+      transform: scale(1.025);
+    }
+
+    .info {
+      padding: 12px 13px;
+    }
+
+    .row {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      font-weight: 700;
+      font-size: 14px;
+      color: var(--t);
+      gap: 8px;
+    }
+
+    .cnt-tag {
+      font-size: 12px;
+      color: #d8b4fe;
+      font-weight: 700;
+      background: rgba(139, 92, 246, 0.16);
+      border: 1px solid rgba(168, 85, 247, 0.25);
+      padding: 3px 9px;
+      border-radius: 99px;
+      transition: background 0.22s ease, color 0.22s ease;
+    }
+
+    .item.voted-item .cnt-tag {
+      background: rgba(168, 85, 247, 0.32);
+      color: #ffffff;
+      border-color: rgba(216, 180, 254, 0.55);
+    }
+
+    .desc {
+      font-size: 12.5px;
+      color: var(--m);
+      margin: 6px 0 11px;
+      line-height: 1.4;
+    }
+
+    .btn {
+      width: 100%;
+      padding: 10px 12px;
+      border-radius: 12px;
+      border: 1.5px solid rgba(168, 85, 247, 0.65);
+      background: rgba(139, 92, 246, 0.1);
+      color: #e9d5ff;
+      font-weight: 700;
+      font-size: 13.5px;
+      cursor: pointer;
+      touch-action: manipulation;
+      -webkit-tap-highlight-color: transparent;
+      transform: translateZ(0);
+      transition: background 0.22s ease, color 0.22s ease, border-color 0.22s ease, box-shadow 0.22s ease, transform 0.16s ease;
+    }
+
+    .btn:hover {
+      background: rgba(168, 85, 247, 0.22);
+      border-color: #c084fc;
+      color: #ffffff;
+      box-shadow: 0 6px 16px rgba(139, 92, 246, 0.24);
+    }
+
+    .btn:active {
+      transform: scale(0.985);
+    }
+
+    .btn.pending {
+      opacity: 0.6;
+      pointer-events: none;
+    }
+
+    .btn.sel {
+      background: linear-gradient(135deg, #7e22ce 0%, #9333ea 55%, #a855f7 100%);
+      color: #ffffff;
+      border-color: #d8b4fe;
+      box-shadow: 0 8px 20px rgba(147, 51, 234, 0.42);
+    }
+
+    @media (prefers-reduced-motion: reduce) {
+      *, *::before, *::after {
+        animation-duration: 0.01ms !important;
+        animation-iteration-count: 1 !important;
+        transition-duration: 0.01ms !important;
+      }
+    }
+  </style>
+</head>
+<body>
+  <section class="hero anim-init">
+    <div class="tag">10 – 31 ДЕКАБРЯ • ИТОГИ ГОДА</div>
+    <h1>Споттерская Премия 2026</h1>
+    <p>Голосуй в каждой номинации за лучшие кадры сезона. 31 декабря — подведение итогов и подарки.</p>
+    <div class="prog-top">
+      <span>Прогресс голосования</span>
+      <span id="ptxt">0 из 7</span>
+    </div>
+    <div class="bar"><div class="fill" id="pfill"></div></div>
+  </section>
+
+  <div class="ch-box anim-init">
+    <div>
+      <span>Официальный канал премии</span>
+      <strong>@AeroflotNord</strong>
+    </div>
+    <a class="ch-link" href="https://t.me/AeroflotNord" target="_blank">Открыть канал</a>
+  </div>
+
+  <div class="alert" id="alertBox">
+    <strong id="alertTitle">Нужна подписка на @AeroflotNord</strong>
+    <p id="alertText">Чтобы засчитать голос, подпишись на официальный канал премии и нажми «Проверить подписку».</p>
+    <div class="alert-actions">
+      <a class="sub-btn" href="https://t.me/AeroflotNord" target="_blank">Подписаться</a>
+      <button class="check-btn" onclick="syncState()">Проверить подписку</button>
+    </div>
+  </div>
+
+  <div id="list"></div>
+
+  <script>
+    const API_BASE = "https://star-trophy.onrender.com";
+    const FALLBACK_IMG = "./photos/bp1.jpg";
+
+    const tg = window.Telegram?.WebApp;
+    if (tg) {
+      tg.ready();
+      tg.expand();
+    }
+    const initData = tg?.initData || "";
+
+    const NOMS = [
+      { id: "best_photo", title: "1. Кадр года", sub: "Лучший снимок сезона", c: [
+        { id: "bp1", a: "@spotter_1", d: "Кадр из подборки", p: "./photos/bp1.jpg" },
+        { id: "bp2", a: "@spotter_2", d: "Пример карточки #2", p: "./photos/bp1.jpg" }
+      ]},
+      { id: "best_spotting", title: "2. Композитор года", sub: "Лучшая творческая фотография", c: [
+        { id: "bs1", a: "@spotter_3", d: "Пример кадра", p: "./photos/bp1.jpg" }
+      ]},
+      { id: "traveler", title: "3. Споттер-путешественник", sub: "Самое большое количество посещённых аэропортов", c: [
+        { id: "tr1", a: "@spotter_4", d: "Поездка за кадром", p: "./photos/bp1.jpg" }
+      ]},
+      { id: "rare_hunter", title: "4. Охотник за редкостью", sub: "Редкий борт или ливрея", c: [
+        { id: "rh1", a: "@spotter_5", d: "Редкий объект", p: "./photos/bp1.jpg" }
+      ]},
+      { id: "discovery", title: "5. Открытие года", sub: "Прогресс в сезоне", c: [
+        { id: "dc1", a: "@spotter_6", d: "Открытие сезона", p: "./photos/bp1.jpg" }
+      ]},
+      { id: "hardcore", title: "6. Хардкор-споттинг", sub: "Съемка в экстремальных условиях", c: [
+        { id: "hc1", a: "@spotter_7", d: "Хардкор-съемка", p: "./photos/bp1.jpg" }
+      ]},
+      { id: "meme_fail", title: "7. Ночной споттинг", sub: "Снимок лайт-потом", c: [
+        { id: "mf1", a: "@spotter_8", d: "", p: "./photos/bp1.jpg" }
+      ]}
+    ];
+
+    let state = {
+      authorized: false,
+      subscribed: false,
+      user_votes: {},
+      totals: {}
+    };
+    let openId = "best_photo";
+    let isSubmitting = false;
+
+    function showAlert(title, text) {
+      document.getElementById("alertTitle").textContent = title;
+      document.getElementById("alertText").textContent = text;
+      document.getElementById("alertBox").classList.add("show");
+    }
+
+    function hideAlert() {
+      document.getElementById("alertBox").classList.remove("show");
+    }
+
+    function updateProgress() {
+      const cnt = Object.keys(state.user_votes || {}).length;
+      document.getElementById("ptxt").textContent = `${cnt} из ${NOMS.length}`;
+      document.getElementById("pfill").style.width = `${(cnt / NOMS.length) * 100}%`;
+    }
+
+    function setNominationPending(nomId, pending) {
+      const card = document.querySelector(`.card[data-nom="${nomId}"]`);
+      if (!card) return;
+      card.querySelectorAll(".btn").forEach(btn => {
+        btn.classList.toggle("pending", pending);
+      });
+    }
+
+    function updateCardUI(nomId) {
+      const nom = NOMS.find(item => item.id === nomId);
+      const card = document.querySelector(`.card[data-nom="${nomId}"]`);
+      if (!nom || !card) return;
+
+      const sel = state.user_votes?.[nomId];
+      const nomTotals = state.totals?.[nomId] || {};
+
+      card.classList.toggle("voted", Boolean(sel));
+
+      const badge = card.querySelector(".badge");
+      if (badge) {
+        const nextBadge = sel ? "Готово" : `${nom.c.length} фото`;
+        if (badge.textContent !== nextBadge) badge.textContent = nextBadge;
+      }
+
+      nom.c.forEach(cand => {
+        const itemEl = card.querySelector(`.item[data-cand="${cand.id}"]`);
+        if (!itemEl) return;
+
+        const active = sel === cand.id;
+        itemEl.classList.toggle("voted-item", active);
+
+        const cntTag = itemEl.querySelector(".cnt-tag");
+        if (cntTag) {
+          const nextCnt = `${nomTotals[cand.id] || 0} гол.`;
+          if (cntTag.textContent !== nextCnt) cntTag.textContent = nextCnt;
+        }
+
+        const btn = itemEl.querySelector(".btn");
+        if (btn) {
+          btn.classList.remove("pending");
+          btn.classList.toggle("sel", active);
+          const nextText = active ? "✓ Голос сохранён" : "Голосовать";
+          if (btn.textContent !== nextText) btn.textContent = nextText;
+        }
+      });
+    }
+
+    function updateAllCards() {
+      updateProgress();
+      NOMS.forEach(n => updateCardUI(n.id));
+    }
+
+    async function syncState() {
+      try {
+        const res = await fetch(`${API_BASE}/api/state`, {
+          headers: { "X-Telegram-Init-Data": initData }
+        });
+        const data = await res.json();
+        state = {
+          authorized: Boolean(data.authorized),
+          subscribed: Boolean(data.subscribed),
+          user_votes: data.user_votes || {},
+          totals: data.totals || {}
+        };
+
+        if (!state.authorized) {
+          showAlert("Откройте премию в Telegram", "Голосовать можно только через мини-приложение в Telegram.");
+        } else if (!state.subscribed) {
+          showAlert("Нужна подписка на @AeroflotNord", "Подпишись на канал премии, чтобы твой голос засчитался.");
+        } else {
+          hideAlert();
+        }
+      } catch (e) {
+        showAlert("Сервер просыпается или недоступен", "Подожди несколько секунд и нажми «Проверить подписку».");
+      }
+      updateAllCards();
+    }
+
+    async function vote(nomId, candId) {
+      if (isSubmitting) return;
+      if (!initData) {
+        showAlert("Откройте премию в Telegram", "В обычном браузере нет авторизации Telegram.");
+        return;
+      }
+
+      isSubmitting = true;
+      setNominationPending(nomId, true);
+
+      try {
+        const res = await fetch(`${API_BASE}/api/vote`, {
+          method: "POST",
+          headers: {
+            "Content-Type": "application/json",
+            "X-Telegram-Init-Data": initData
+          },
+          body: JSON.stringify({ nomination_id: nomId, candidate_id: candId })
+        });
+        const data = await res.json();
+
+        if (res.status === 403 && data.error === "not_subscribed") {
+          state.subscribed = false;
+          showAlert("Нужна подписка на @AeroflotNord", "Подпишись на канал @AeroflotNord и попробуй снова.");
+        } else if (res.ok && data.ok) {
+          state.subscribed = true;
+          state.user_votes = data.user_votes || {};
+          state.totals = data.totals || {};
+          hideAlert();
+          updateProgress();
+        } else {
+          showAlert("Не удалось сохранить голос", "Проверь подключение и попробуй ещё раз.");
+        }
+      } catch (e) {
+        showAlert("Ошибка соединения с сервером", "Попробуй ещё раз через пару секунд.");
+      } finally {
+        isSubmitting = false;
+        updateCardUI(nomId);
+      }
+    }
+
+    function toggleCard(id) {
+      openId = openId === id ? null : id;
+      NOMS.forEach(n => {
+        const card = document.querySelector(`.card[data-nom="${n.id}"]`);
+        if (card) card.classList.toggle("open", openId === n.id);
+      });
+    }
+
+    function renderInitial() {
+      const el = document.getElementById("list");
+      el.innerHTML = "";
+
+      NOMS.forEach((n, idx) => {
+        const sel = state.user_votes?.[n.id];
+        const isOpen = openId === n.id;
+        const nomTotals = state.totals?.[n.id] || {};
+
+        const div = document.createElement("div");
+        div.className = `card ${sel ? "voted" : ""} ${isOpen ? "open" : ""} anim-init`;
+        div.dataset.nom = n.id;
+        div.style.animationDelay = `${Math.min(idx * 0.04, 0.24)}s`;
+        div.innerHTML = `
+          <button class="head" onclick="toggleCard('${n.id}')">
+            <div>
+              <h3>${n.title}</h3>
+              <small>${n.sub}</small>
+            </div>
+            <div class="head-right">
+              <span class="badge">${sel ? "Готово" : n.c.length + " фото"}</span>
+              <span class="chev">▼</span>
+            </div>
+          </button>
+          <div class="collapse">
+            <div class="collapse-inner">
+              <div class="body">
+                ${n.c.map(x => {
+                  const active = sel === x.id;
+                  const votesCount = nomTotals[x.id] || 0;
+                  return `
+                    <div class="item ${active ? "voted-item" : ""}" data-cand="${x.id}">
                       <img src="${x.p}" alt="${x.a}" loading="lazy" onerror="this.onerror=null;this.src='${FALLBACK_IMG}';" />
                       <div class="info">
                         <div class="row">
