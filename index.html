@@ -42,7 +42,76 @@
       100% { transform: scale(1); }
     }
 
+    @keyframes starPulse {
+      0%, 100% { filter: drop-shadow(0 0 8px rgba(216, 180, 254, 0.45)); transform: scale(1); }
+      50% { filter: drop-shadow(0 0 15px rgba(232, 83, 114, 0.55)); transform: scale(1.04); }
+    }
+
     .anim-init { animation: fadeUp 0.45s ease both; }
+
+    .brand-bar {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+      margin-bottom: 12px;
+      padding: 10px 14px;
+      background: rgba(27, 31, 43, 0.86);
+      border: 1.5px solid rgba(168, 85, 247, 0.28);
+      border-radius: 16px;
+      box-shadow: var(--sh);
+      backdrop-filter: blur(10px);
+    }
+
+    .brand-left {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+    }
+
+    .star-logo {
+      width: 34px;
+      height: 34px;
+      border-radius: 11px;
+      display: grid;
+      place-items: center;
+      background: linear-gradient(135deg, rgba(168, 85, 247, 0.28), rgba(232, 83, 114, 0.22));
+      border: 1px solid rgba(216, 180, 254, 0.4);
+      animation: starPulse 3.6s ease-in-out infinite;
+      flex-shrink: 0;
+    }
+
+    .star-logo svg {
+      width: 19px;
+      height: 19px;
+      fill: #f3e8ff;
+    }
+
+    .brand-title {
+      font-size: 14px;
+      font-weight: 800;
+      letter-spacing: 1.4px;
+      color: #ffffff;
+      line-height: 1.1;
+    }
+
+    .brand-sub {
+      font-size: 11px;
+      color: var(--m);
+      margin-top: 2px;
+      display: block;
+    }
+
+    .brand-pill {
+      font-size: 11px;
+      font-weight: 700;
+      color: #e9d5ff;
+      background: var(--ps);
+      border: 1px solid rgba(168, 85, 247, 0.35);
+      padding: 4px 9px;
+      border-radius: 99px;
+      white-space: nowrap;
+    }
 
     .hero {
       background: linear-gradient(135deg, #271147 0%, #581c87 55%, #be185d 115%);
@@ -308,6 +377,21 @@
   </style>
 </head>
 <body>
+  <header class="brand-bar anim-init">
+    <div class="brand-left">
+      <div class="star-logo" aria-hidden="true">
+        <svg viewBox="0 0 24 24">
+          <path d="M12 2.2l2.92 6.08 6.68.92-4.86 4.66 1.18 6.64L12 17.32l-5.92 3.18 1.18-6.64L2.4 9.2l6.68-.92L12 2.2z" />
+        </svg>
+      </div>
+      <div>
+        <div class="brand-title">STAR</div>
+        <span class="brand-sub">Споттерская Премия • 2026</span>
+      </div>
+    </div>
+    <span class="brand-pill">7 номинаций</span>
+  </header>
+
   <section class="hero anim-init">
     <div class="tag">10 – 31 ДЕКАБРЯ • ИТОГИ ГОДА</div>
     <h1>Споттерская Премия 2026</h1>
@@ -368,7 +452,7 @@
     const API_BASE = "https://star-trophy.onrender.com";
     const GH_REPO = "Sibainuoffc/STAR_trophy";
     const GH_BRANCH = "main";
-    const FALLBACK_IMG = "./photos/bp1.jpg";
+    const FALLBACK_IMG = "data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='600' height='300' viewBox='0 0 600 300'%3E%3Crect width='600' height='300' fill='%231b182b'/%3E%3Ctext x='50%25' y='50%25' dominant-baseline='middle' text-anchor='middle' fill='%23a78bfa' font-family='sans-serif' font-size='16'%3E%D0%A4%D0%BE%D1%82%D0%BE%20%D0%BD%D0%B5%D0%B4%D0%BE%D1%81%D1%82%D1%83%D0%BF%D0%BD%D0%BE%3C/text%3E%3C/svg%3E";
 
     const tg = window.Telegram?.WebApp;
     if (tg) {
@@ -378,28 +462,13 @@
     const initData = tg?.initData || "";
 
     const NOMS = [
-      { id: "best_photo", title: "1. Кадр года", sub: "Лучший снимок сезона", c: [
-        { id: "bp1", a: "Участник 1", d: "Кадр из подборки", p: "./photos/bp1.jpg" },
-        { id: "bp2", a: "Участник 2", d: "Пример карточки #2", p: "./photos/bp1.jpg" }
-      ]},
-      { id: "best_spotting", title: "2. Композитор года", sub: "Лучшая творческая фотография", c: [
-        { id: "bs1", a: "Участник 3", d: "Пример кадра", p: "./photos/bp1.jpg" }
-      ]},
-      { id: "traveler", title: "3. Споттер-путешественник", sub: "Самое большое количество посещённых аэропортов", c: [
-        { id: "tr1", a: "Участник 4", d: "Поездка за кадром", p: "./photos/bp1.jpg" }
-      ]},
-      { id: "rare_hunter", title: "4. Охотник за редкостью", sub: "Редкий борт или ливрея", c: [
-        { id: "rh1", a: "Участник 5", d: "Редкий объект", p: "./photos/bp1.jpg" }
-      ]},
-      { id: "discovery", title: "5. Открытие года", sub: "Прогресс в сезоне", c: [
-        { id: "dc1", a: "Участник 6", d: "Открытие сезона", p: "./photos/bp1.jpg" }
-      ]},
-      { id: "hardcore", title: "6. Хардкор-споттинг", sub: "Съемка в экстремальных условиях", c: [
-        { id: "hc1", a: "Участник 7", d: "Хардкор-съемка", p: "./photos/bp1.jpg" }
-      ]},
-      { id: "meme_fail", title: "7. Ночной споттинг", sub: "Снимок лайт-потом", c: [
-        { id: "mf1", a: "Участник 8", d: "", p: "./photos/bp1.jpg" }
-      ]}
+      { id: "best_photo", title: "1. Кадр года", sub: "Лучший снимок сезона", c: [] },
+      { id: "best_spotting", title: "2. Композитор года", sub: "Лучшая творческая фотография", c: [] },
+      { id: "traveler", title: "3. Споттер-путешественник", sub: "Самое большое количество посещённых аэропортов", c: [] },
+      { id: "rare_hunter", title: "4. Охотник за редкостью", sub: "Редкий борт или ливрея", c: [] },
+      { id: "discovery", title: "5. Открытие года", sub: "Прогресс в сезоне", c: [] },
+      { id: "hardcore", title: "6. Хардкор-споттинг", sub: "Съемка в экстремальных условиях", c: [] },
+      { id: "meme_fail", title: "7. Ночной споттинг", sub: "Снимок лайт-потом", c: [] }
     ];
 
     let state = { authorized: false, subscribed: false, user_votes: {}, totals: {} };
@@ -541,7 +610,7 @@
           updateAllCards();
         }
       } catch (e) {
-        // Если GitHub API недоступен, оставляем базовые карточки без ошибок
+        // Если GitHub API недоступен, оставляем пустые номинации без ошибок
       }
     }
 
@@ -647,7 +716,7 @@
           <div class="collapse">
             <div class="collapse-inner">
               <div class="body">
-                ${n.c.map(x => {
+                ${n.c.length ? n.c.map(x => {
                   const active = sel === x.id;
                   const votesCount = nomTotals[x.id] || 0;
                   return `
@@ -665,7 +734,7 @@
                       </div>
                     </div>
                   `;
-                }).join("")}
+                }).join("") : `<div class="desc" style="padding-top:10px;margin-bottom:0;">Пока заявок в этой номинации нет.</div>`}
               </div>
             </div>
           </div>
