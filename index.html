@@ -472,7 +472,7 @@
     const API_BASE = "https://star-trophy.onrender.com";
     const GH_REPO = "Sibainuoffc/STAR_trophy";
     const GH_BRANCH = "main";
-    const FALLBACK_IMG = "data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='600' height='300' viewBox='0 0 600 300'%3E%3Crect width='600' height='300' fill='%231b182b'/%3E%3Ctext x='50%25' y='50%25' dominant-baseline='middle' text-anchor='middle' fill='%23a78bfa' font-family='sans-serif' font-size='16'%3E%D0%A4%D0%BE%D1%82%D0%BE%20%D0%BD%D0%B5%D0%B4%D0%BE%D1%81%D1%82%D1%83%D0%BF%D0%BD%D0%BE%3C/text%3E%3C/svg%3E";
+    const FALLBACK_IMG = "data:image/gif;base64,R0lGODlhAQABAIAAAAAAAP///yH5BAEAAAAALAAAAAABAAEAAAIBRAA7";
 
     const tg = window.Telegram?.WebApp;
     if (tg) {
@@ -565,7 +565,7 @@
     }
 
     function cleanParticipantName(raw) {
-      const s = (raw || "").replace(/^@+/, "").replace(/_/g, " ").trim();
+      const s = (raw || "").replace(/^@+/, "").trim();
       return s || "Участник";
     }
 
@@ -741,7 +741,7 @@
                   const votesCount = nomTotals[x.id] || 0;
                   return `
                     <div class="item ${active ? "voted-item" : ""}" data-cand="${x.id}">
-                      <img src="${x.p}" alt="${x.a}" loading="lazy" onerror="this.onerror=null;this.src='${FALLBACK_IMG}';" />
+                      <img src="${x.p}" alt="" loading="lazy" onerror="this.onerror=null;this.style.opacity='0.18';this.src='${FALLBACK_IMG}';" />
                       <div class="info">
                         <div class="row">
                           <span>${x.a}</span>
