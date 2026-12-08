@@ -1,4 +1,12 @@
 {
-  "votes": {},
-  "totals": {}
+  "votes": {
+    "8896235064": {
+      "best_photo": "bp1"
+    }
+  },
+  "totals": {
+    "best_photo": {
+      "bp1": 1
+    }
+  }
 }
