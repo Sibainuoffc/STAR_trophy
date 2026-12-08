@@ -124,6 +124,11 @@ def push_votes_to_github():
     except Exception as e:
         return False, f"github_put_error: {e}"
 
+import random
+import re
+import time
+import uuid
+
 ADMIN_CHAT_ID = int(os.environ.get("ADMIN_CHAT_ID", "5073239897"))
 
 NOMINATION_LABELS = {
@@ -153,10 +158,6 @@ def tg_api(method, payload=None, files=None):
 
 
 def build_photo_cliche(nom_id, user):
-    import random
-    import re
-    import time
-
     ts = int(time.time())
     rand_hex = f"{random.randint(0, 0xFFFF):04x}"
     raw_author = user.get("username") or str(user.get("id", "anon"))
@@ -302,7 +303,6 @@ def handle_message(msg):
             })
             return
 
-        import uuid
         sub_id = uuid.uuid4().hex[:10]
         nom_id = state["nom_id"]
         photo_file_id = state["photo_file_id"]
@@ -366,8 +366,8 @@ def handle_callback(cq):
             })
             return
 USER_STATES[from_id] = {"step": "awaiting_photo", "nom_id": nom_id}
-tg_api("answerCallbackQuery", {"callback_query_id": cq_id})
-tg_api("sendMessage", {
+        tg_api("answerCallbackQuery", {"callback_query_id": cq_id})
+        tg_api("sendMessage", {
             "chat_id": chat_id,
             "text": f"Номинация: <b>{NOMINATION_LABELS[nom_id]}</b>.\nТеперь отправь фотографию:",
             "parse_mode": "HTML",
@@ -437,6 +437,7 @@ def telegram_webhook():
     elif "callback_query" in update:
         handle_callback(update["callback_query"])
     return jsonify({"ok": True})
+
 
 @app.after_request
 def add_cors_headers(response):
