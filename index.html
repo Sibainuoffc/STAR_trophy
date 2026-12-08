@@ -366,6 +366,8 @@
 
   <script>
     const API_BASE = "https://star-trophy.onrender.com";
+    const GH_REPO = "Sibainuoffc/STAR_trophy";
+    const GH_BRANCH = "main";
     const FALLBACK_IMG = "./photos/bp1.jpg";
 
     const tg = window.Telegram?.WebApp;
@@ -471,6 +473,67 @@
     function updateAllCards() {
       updateProgress();
       NOMS.forEach(n => updateCardUI(n.id));
+    }
+
+    function parsePhotoFile(fileName) {
+      const clean = fileName.replace(/\.(jpg|jpeg|png|webp)$/i, "");
+      const parts = clean.split("__");
+      const nomId = parts[0];
+      const nom = NOMS.find(n => n.id === nomId);
+      if (!nom) return null;
+
+      const authorRaw = (parts[1] || "").trim();
+      const author = authorRaw
+        ? (authorRaw.startsWith("@") ? authorRaw : `@${authorRaw}`)
+        : "@участник";
+      const desc = parts.slice(2).join(" — ").replace(/_/g, " ").trim();
+
+      return {
+        nomId,
+        cand: {
+          id: clean,
+          a: author,
+          d: desc,
+          p: `./photos/${encodeURIComponent(fileName)}`
+        }
+      };
+    }
+
+    async function loadPhotosFromRepo() {
+      try {
+        const res = await fetch(
+          `https://api.github.com/repos/${GH_REPO}/contents/photos?ref=${GH_BRANCH}`,
+          { cache: "no-store" }
+        );
+        if (!res.ok) return;
+
+        const files = await res.json();
+        if (!Array.isArray(files)) return;
+
+        const existingIds = new Set(NOMS.flatMap(n => n.c.map(item => item.id)));
+        let addedAny = false;
+
+        files
+          .filter(f => f.type === "file" && /\.(jpg|jpeg|png|webp)$/i.test(f.name))
+          .sort((a, b) => a.name.localeCompare(b.name, "ru"))
+          .forEach(file => {
+            const parsed = parsePhotoFile(file.name);
+            if (!parsed || existingIds.has(parsed.cand.id)) return;
+            const nom = NOMS.find(n => n.id === parsed.nomId);
+            if (nom) {
+              nom.c.push(parsed.cand);
+              existingIds.add(parsed.cand.id);
+              addedAny = true;
+            }
+          });
+
+        if (addedAny) {
+          renderInitial();
+          updateAllCards();
+        }
+      } catch (e) {
+        // Если GitHub API недоступен, оставляем базовые карточки без ошибок
+      }
     }
 
     async function syncState() {
@@ -606,6 +669,7 @@
 
     renderInitial();
     syncState();
+    loadPhotosFromRepo();
   </script>
 </body>
 </html>
@@ -928,6 +992,8 @@
 
   <script>
     const API_BASE = "https://star-trophy.onrender.com";
+    const GH_REPO = "Sibainuoffc/STAR_trophy";
+    const GH_BRANCH = "main";
     const FALLBACK_IMG = "./photos/bp1.jpg";
 
     const tg = window.Telegram?.WebApp;
@@ -1033,6 +1099,67 @@
     function updateAllCards() {
       updateProgress();
       NOMS.forEach(n => updateCardUI(n.id));
+    }
+
+    function parsePhotoFile(fileName) {
+      const clean = fileName.replace(/\.(jpg|jpeg|png|webp)$/i, "");
+      const parts = clean.split("__");
+      const nomId = parts[0];
+      const nom = NOMS.find(n => n.id === nomId);
+      if (!nom) return null;
+
+      const authorRaw = (parts[1] || "").trim();
+      const author = authorRaw
+        ? (authorRaw.startsWith("@") ? authorRaw : `@${authorRaw}`)
+        : "@участник";
+      const desc = parts.slice(2).join(" — ").replace(/_/g, " ").trim();
+
+      return {
+        nomId,
+        cand: {
+          id: clean,
+          a: author,
+          d: desc,
+          p: `./photos/${encodeURIComponent(fileName)}`
+        }
+      };
+    }
+
+    async function loadPhotosFromRepo() {
+      try {
+        const res = await fetch(
+          `https://api.github.com/repos/${GH_REPO}/contents/photos?ref=${GH_BRANCH}`,
+          { cache: "no-store" }
+        );
+        if (!res.ok) return;
+
+        const files = await res.json();
+        if (!Array.isArray(files)) return;
+
+        const existingIds = new Set(NOMS.flatMap(n => n.c.map(item => item.id)));
+        let addedAny = false;
+
+        files
+          .filter(f => f.type === "file" && /\.(jpg|jpeg|png|webp)$/i.test(f.name))
+          .sort((a, b) => a.name.localeCompare(b.name, "ru"))
+          .forEach(file => {
+            const parsed = parsePhotoFile(file.name);
+            if (!parsed || existingIds.has(parsed.cand.id)) return;
+            const nom = NOMS.find(n => n.id === parsed.nomId);
+            if (nom) {
+              nom.c.push(parsed.cand);
+              existingIds.add(parsed.cand.id);
+              addedAny = true;
+            }
+          });
+
+        if (addedAny) {
+          renderInitial();
+          updateAllCards();
+        }
+      } catch (e) {
+        // Если GitHub API недоступен, оставляем базовые карточки без ошибок
+      }
     }
 
     async function syncState() {
@@ -1168,6 +1295,7 @@
 
     renderInitial();
     syncState();
+    loadPhotosFromRepo();
   </script>
 </body>
 </html>
