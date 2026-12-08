@@ -124,6 +124,14 @@ def push_votes_to_github():
     except Exception as e:
         return False, f"github_put_error: {e}"
 
+
+
+@app.after_request
+def add_cors_headers(response):
+    response.headers["Access-Control-Allow-Origin"] = "*"
+    response.headers["Access-Control-Allow-Headers"] = "Content-Type, X-Telegram-Init-Data, X-Backup-Secret"
+    response.headers["Access-Control-Allow-Methods"] = "GET, POST, OPTIONS"
+    return response
 import random
 import re
 import time
@@ -342,8 +350,6 @@ def handle_message(msg):
                 ]]
             },
         })
-
-
 def handle_callback(cq):
     cq_id = cq.get("id")
     from_user = cq.get("from") or {}
@@ -365,7 +371,8 @@ def handle_callback(cq):
                 "show_alert": True,
             })
             return
-USER_STATES[from_id] = {"step": "awaiting_photo", "nom_id": nom_id}
+
+        USER_STATES[from_id] = {"step": "awaiting_photo", "nom_id": nom_id}
         tg_api("answerCallbackQuery", {"callback_query_id": cq_id})
         tg_api("sendMessage", {
             "chat_id": chat_id,
@@ -437,16 +444,7 @@ def telegram_webhook():
     elif "callback_query" in update:
         handle_callback(update["callback_query"])
     return jsonify({"ok": True})
-
-
-@app.after_request
-def add_cors_headers(response):
-    response.headers["Access-Control-Allow-Origin"] = "*"
-    response.headers["Access-Control-Allow-Headers"] = "Content-Type, X-Telegram-Init-Data, X-Backup-Secret"
-    response.headers["Access-Control-Allow-Methods"] = "GET, POST, OPTIONS"
-    return response
-
-
+    
 @app.route("/", methods=["GET"])
 def index():
     return jsonify({"status": "ok", "service": "STAR_trophy backend"})
