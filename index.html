@@ -571,20 +571,35 @@
 
     function parsePhotoFile(fileName) {
       const clean = fileName.replace(/\.(jpg|jpeg|png|webp)$/i, "");
-      const parts = clean.split("__");
-      const nomId = parts[0];
-      const nom = NOMS.find(n => n.id === nomId);
-      if (!nom) return null;
-
+      let nomId = "";
       let author = "Участник";
       let desc = "";
 
-      if (parts.length >= 3) {
-        author = cleanParticipantName(parts[2]);
-        desc = parts.slice(3).join(" — ").replace(/_/g, " ").trim();
-      } else if (parts.length === 2) {
-        author = cleanParticipantName(parts[1]);
+      if (clean.includes("__")) {
+        const parts = clean.split("__");
+        nomId = parts[0];
+        if (parts.length >= 3) {
+          author = cleanParticipantName(parts[2]);
+          desc = parts.slice(3).join(" — ").replace(/_/g, " ").trim();
+        } else if (parts.length === 2) {
+          author = cleanParticipantName(parts[1]);
+        }
+      } else {
+        const matchedNom = NOMS.find(n => clean.startsWith(n.id + "_") || clean.startsWith(n.id + "-"));
+        if (!matchedNom) return null;
+        nomId = matchedNom.id;
+        const rest = clean.slice(nomId.length + 1);
+        const tokens = rest.split("_").filter(Boolean);
+        if (tokens.length >= 2) {
+          author = cleanParticipantName(tokens[tokens.length - 1]);
+          desc = tokens.slice(0, -1).join(" ").trim();
+        } else if (tokens.length === 1) {
+          author = cleanParticipantName(tokens[0]);
+        }
       }
+
+      const nom = NOMS.find(n => n.id === nomId);
+      if (!nom) return null;
 
       return {
         nomId,
@@ -608,27 +623,24 @@
         const files = await res.json();
         if (!Array.isArray(files)) return;
 
-        const existingIds = new Set(NOMS.flatMap(n => n.c.map(item => item.id)));
-        let addedAny = false;
+        NOMS.forEach(n => { n.c = []; });
+        const seenIds = new Set();
 
         files
           .filter(f => f.type === "file" && /\.(jpg|jpeg|png|webp)$/i.test(f.name))
           .sort((a, b) => a.name.localeCompare(b.name, "ru"))
           .forEach(file => {
             const parsed = parsePhotoFile(file.name);
-            if (!parsed || existingIds.has(parsed.cand.id)) return;
+            if (!parsed || seenIds.has(parsed.cand.id)) return;
             const nom = NOMS.find(n => n.id === parsed.nomId);
             if (nom) {
               nom.c.push(parsed.cand);
-              existingIds.add(parsed.cand.id);
-              addedAny = true;
+              seenIds.add(parsed.cand.id);
             }
           });
 
-        if (addedAny) {
-          renderInitial();
-          updateAllCards();
-        }
+        renderInitial();
+        updateAllCards();
       } catch (e) {
         // Если GitHub API недоступен, оставляем пустые номинации без ошибок
       }
