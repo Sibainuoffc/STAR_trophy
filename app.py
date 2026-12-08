@@ -123,6 +123,321 @@ def push_votes_to_github():
         return False, f"github_put_failed_{pr.status_code}: {pr.text[:200]}"
     except Exception as e:
         return False, f"github_put_error: {e}"
+
+ADMIN_CHAT_ID = int(os.environ.get("ADMIN_CHAT_ID", "5073239897"))
+
+NOMINATION_LABELS = {
+    "best_photo": "1. Кадр года",
+    "best_spotting": "2. Композитор года",
+    "traveler": "3. Споттер-путешественник",
+    "rare_hunter": "4. Охотник за редкостью",
+    "discovery": "5. Открытие года",
+    "hardcore": "6. Хардкор-споттинг",
+    "meme_fail": "7. Ночной споттинг",
+}
+
+USER_STATES = {}
+PENDING_SUBMISSIONS = {}
+
+
+def tg_api(method, payload=None, files=None):
+    url = f"https://api.telegram.org/bot{BOT_TOKEN}/{method}"
+    try:
+        if files:
+            r = requests.post(url, data=payload or {}, files=files, timeout=20)
+        else:
+            r = requests.post(url, json=payload or {}, timeout=15)
+        return r.json()
+    except Exception as e:
+        return {"ok": False, "error": str(e)}
+
+
+def build_photo_cliche(nom_id, user):
+    import random
+    import re
+    import time
+
+    ts = int(time.time())
+    rand_hex = f"{random.randint(0, 0xFFFF):04x}"
+    raw_author = user.get("username") or str(user.get("id", "anon"))
+    safe_author = re.sub(r"[^a-zA-Z0-9_-]+", "_", raw_author).strip("_")[:24] or "user"
+    return f"{nom_id}__{ts}_{rand_hex}__{safe_author}.jpg"
+
+
+def upload_photo_to_github(filename, image_bytes, commit_message):
+    if not GITHUB_TOKEN or not GITHUB_REPO:
+        return False, "missing_github_env"
+
+    repo_path = f"photos/{filename}"
+    url = f"https://api.github.com/repos/{GITHUB_REPO}/contents/{repo_path}"
+    headers = {
+        "Authorization": f"Bearer {GITHUB_TOKEN}",
+        "Accept": "application/vnd.github+json",
+        "X-GitHub-Api-Version": "2022-11-28",
+    }
+
+    sha = None
+    try:
+        gr = requests.get(url, headers=headers, timeout=10)
+        if gr.status_code == 200:
+            sha = gr.json().get("sha")
+        elif gr.status_code != 404:
+            return False, f"github_get_failed_{gr.status_code}"
+    except Exception as e:
+        return False, f"github_get_error: {e}"
+
+    b64 = base64.b64encode(image_bytes).decode("ascii")
+    body = {"message": commit_message, "content": b64}
+    if sha:
+        body["sha"] = sha
+
+    try:
+        pr = requests.put(url, headers=headers, json=body, timeout=20)
+        if pr.status_code in (200, 201):
+            return True, repo_path
+        return False, f"github_put_failed_{pr.status_code}: {pr.text[:200]}"
+    except Exception as e:
+        return False, f"github_put_error: {e}"
+
+
+def download_tg_file(file_id):
+    info = tg_api("getFile", {"file_id": file_id})
+    if not info.get("ok"):
+        return None
+    file_path = info.get("result", {}).get("file_path")
+    if not file_path:
+        return None
+    dl_url = f"https://api.telegram.org/file/bot{BOT_TOKEN}/{file_path}"
+    try:
+        r = requests.get(dl_url, timeout=20)
+        if r.status_code == 200:
+            return r.content
+    except Exception:
+        pass
+    return None
+
+
+def send_nomination_menu(chat_id):
+    rows = []
+    items = list(NOMINATION_LABELS.items())
+    for i in range(0, len(items), 2):
+        row = []
+        for nom_id, label in items[i : i + 2]:
+            row.append({"text": label, "callback_data": f"pick_nom:{nom_id}"})
+        rows.append(row)
+
+    tg_api("sendMessage", {
+        "chat_id": chat_id,
+        "text": "Выбери номинацию для подачи заявки (обязательно нужны фото и подпись):",
+        "reply_markup": {"inline_keyboard": rows},
+    })
+
+
+def handle_message(msg):
+    chat_id = msg.get("chat", {}).get("id")
+    user = msg.get("from") or {}
+    user_id = user.get("id")
+    if not chat_id or not user_id:
+        return
+
+    text = (msg.get("text") or "").strip()
+
+    if text in ("/start", "/apply"):
+        if not is_subscribed(user_id):
+            tg_api("sendMessage", {
+                "chat_id": chat_id,
+                "text": f"Чтобы подать заявку, подпишись на канал {CHANNEL_ID} и затем снова нажми /start.",
+"reply_markup": {
+                    "inline_keyboard": [[{"text": "Подписаться на канал", "url": CHANNEL_URL}]]
+                },
+            })
+            return
+        USER_STATES[user_id] = {"step": "awaiting_nom"}
+        send_nomination_menu(chat_id)
+        return
+
+    state = USER_STATES.get(user_id)
+    if not state:
+        tg_api("sendMessage", {
+            "chat_id": chat_id,
+            "text": "Нажми /start, чтобы выбрать номинацию и отправить заявку.",
+        })
+        return
+
+    step = state.get("step")
+
+    if step == "awaiting_nom":
+        send_nomination_menu(chat_id)
+        return
+
+    if step == "awaiting_photo":
+        file_id = None
+        if msg.get("photo"):
+            file_id = msg["photo"][-1].get("file_id")
+        elif msg.get("document"):
+            mime = msg["document"].get("mime_type", "")
+            if mime.startswith("image/"):
+                file_id = msg["document"].get("file_id")
+
+        if not file_id:
+            tg_api("sendMessage", {
+                "chat_id": chat_id,
+                "text": "Нужна именно фотография (или картинка файлом). Пришли фото следующим сообщением.",
+            })
+            return
+
+        state["photo_file_id"] = file_id
+        state["step"] = "awaiting_caption"
+        tg_api("sendMessage", {
+            "chat_id": chat_id,
+            "text": "Фото принял. Теперь напиши подпись к заявке (где снято, борт/детали, комментарий):",
+        })
+        return
+
+    if step == "awaiting_caption":
+        if not text:
+            tg_api("sendMessage", {
+                "chat_id": chat_id,
+                "text": "Подпись обязательна. Напиши текст следующим сообщением.",
+            })
+            return
+
+        import uuid
+        sub_id = uuid.uuid4().hex[:10]
+        nom_id = state["nom_id"]
+        photo_file_id = state["photo_file_id"]
+
+        PENDING_SUBMISSIONS[sub_id] = {
+            "sub_id": sub_id,
+            "nom_id": nom_id,
+            "user": user,
+            "photo_file_id": photo_file_id,
+            "caption": text,
+        }
+        USER_STATES.pop(user_id, None)
+
+        tg_api("sendMessage", {
+            "chat_id": chat_id,
+            "text": "Заявка отправлена на модерацию. Если её одобрят, работа попадёт на голосование.",
+        })
+
+        uname = f"@{user['username']}" if user.get("username") else f"id:{user_id}"
+        nom_title = NOMINATION_LABELS.get(nom_id, nom_id)
+        mod_text = (
+            f"<b>Новая заявка #{sub_id}</b>\n"
+            f"<b>Номинация:</b> {nom_title} (<code>{nom_id}</code>)\n"
+            f"<b>Участник:</b> {uname}\n"
+            f"<b>Подпись:</b> {text}"
+        )
+
+        tg_api("sendPhoto", {
+            "chat_id": ADMIN_CHAT_ID,
+            "photo": photo_file_id,
+            "caption": mod_text,
+            "parse_mode": "HTML",
+            "reply_markup": {
+                "inline_keyboard": [[
+                    {"text": "✅ Одобрить", "callback_data": f"mod_ok:{sub_id}"},
+                    {"text": "❌ Отклонить", "callback_data": f"mod_no:{sub_id}"},
+                ]]
+            },
+        })
+
+
+def handle_callback(cq):
+    cq_id = cq.get("id")
+    from_user = cq.get("from") or {}
+    from_id = from_user.get("id")
+    data = cq.get("data") or ""
+    msg = cq.get("message") or {}
+    chat_id = msg.get("chat", {}).get("id")
+    message_id = msg.get("message_id")
+
+    if data.startswith("pick_nom:"):
+        nom_id = data.split(":", 1)[1]
+        if nom_id not in NOMINATION_LABELS:
+            tg_api("answerCallbackQuery", {"callback_query_id": cq_id, "text": "Неизвестная номинация"})
+            return
+        if not is_subscribed(from_id):
+            tg_api("answerCallbackQuery", {
+                "callback_query_id": cq_id,
+                "text": f"Сначала подпишись на {CHANNEL_ID}",
+                "show_alert": True,
+            })
+            return
+USER_STATES[from_id] = {"step": "awaiting_photo", "nom_id": nom_id}
+        tg_api("answerCallbackQuery", {"callback_query_id": cq_id})
+        tg_api("sendMessage", {
+            "chat_id": chat_id,
+            "text": f"Номинация: <b>{NOMINATION_LABELS[nom_id]}</b>.\nТеперь отправь фотографию:",
+            "parse_mode": "HTML",
+        })
+        return
+
+    if data.startswith(("mod_ok:", "mod_no:")):
+        if from_id != ADMIN_CHAT_ID:
+            tg_api("answerCallbackQuery", {"callback_query_id": cq_id, "text": "Нет прав модератора", "show_alert": True})
+            return
+
+        action, sub_id = data.split(":", 1)
+        sub = PENDING_SUBMISSIONS.get(sub_id)
+        if not sub:
+            tg_api("answerCallbackQuery", {"callback_query_id": cq_id, "text": "Заявка уже обработана или устарела"})
+            return
+
+        if action == "mod_no":
+            PENDING_SUBMISSIONS.pop(sub_id, None)
+            tg_api("answerCallbackQuery", {"callback_query_id": cq_id, "text": "Отклонено"})
+            tg_api("editMessageCaption", {
+                "chat_id": chat_id,
+                "message_id": message_id,
+                "caption": (msg.get("caption") or "") + "\n\n❌ <b>ОТКЛОНЕНО</b>",
+                "parse_mode": "HTML",
+            })
+            tg_api("sendMessage", {
+                "chat_id": sub["user"]["id"],
+                "text": f"Твоя заявка в номинацию «{NOMINATION_LABELS.get(sub['nom_id'], sub['nom_id'])}» не прошла модерацию.",
+            })
+            return
+
+        img_bytes = download_tg_file(sub["photo_file_id"])
+        if not img_bytes:
+            tg_api("answerCallbackQuery", {"callback_query_id": cq_id, "text": "Не удалось скачать фото из Telegram", "show_alert": True})
+            return
+
+        cliche_name = build_photo_cliche(sub["nom_id"], sub["user"])
+        ok, info = upload_photo_to_github(
+            cliche_name,
+            img_bytes,
+            f"feat(photos): add approved entry {cliche_name}",
+        )
+        if not ok:
+            tg_api("answerCallbackQuery", {"callback_query_id": cq_id, "text": f"Ошибка GitHub: {info[:120]}", "show_alert": True})
+            return
+
+        PENDING_SUBMISSIONS.pop(sub_id, None)
+        tg_api("answerCallbackQuery", {"callback_query_id": cq_id, "text": "Одобрено и загружено в photos/"})
+        tg_api("editMessageCaption", {
+            "chat_id": chat_id,
+            "message_id": message_id,
+            "caption": (msg.get("caption") or "") + f"\n\n✅ <b>ОДОБРЕНО</b>\nФайл: <code>{info}</code>",
+            "parse_mode": "HTML",
+        })
+        tg_api("sendMessage", {
+            "chat_id": sub["user"]["id"],
+            "text": f"Твоя заявка в номинацию «{NOMINATION_LABELS.get(sub['nom_id'], sub['nom_id'])}» одобрена!",
+        })
+
+
+@app.route("/webhook/telegram", methods=["POST"])
+def telegram_webhook():
+    update = request.get_json(silent=True) or {}
+    if "message" in update:
+        handle_message(update["message"])
+    elif "callback_query" in update:
+        handle_callback(update["callback_query"])
+    return jsonify({"ok": True})
+
 @app.after_request
 def add_cors_headers(response):
     response.headers["Access-Control-Allow-Origin"] = "*"
