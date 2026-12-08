@@ -394,6 +394,130 @@
     .btn:active { transform: scale(0.985); }
     .btn.pending { opacity: 0.65; pointer-events: none; }
     .btn.sel { background: linear-gradient(135deg, #7e22ce, #a855f7); color: #fff; border-color: #d8b4fe; }
+  
+    .timer-row {
+      margin-top: 12px;
+      padding: 10px 12px;
+      border-radius: 14px;
+      background: rgba(13, 15, 22, 0.34);
+      border: 1px solid rgba(255, 255, 255, 0.16);
+    }
+
+    .timer-label {
+      font-size: 11px;
+      font-weight: 700;
+      letter-spacing: 0.5px;
+      text-transform: uppercase;
+      opacity: 0.9;
+      margin-bottom: 8px;
+      display: block;
+    }
+
+    .timer-grid {
+      display: grid;
+      grid-template-columns: repeat(4, 1fr);
+      gap: 6px;
+    }
+
+    .t-box {
+      background: rgba(18, 20, 28, 0.45);
+      border: 1px solid rgba(255, 255, 255, 0.12);
+      border-radius: 10px;
+      padding: 6px 4px;
+      text-align: center;
+    }
+
+    .t-val {
+      font-size: 15px;
+      font-weight: 800;
+      line-height: 1.15;
+      color: #fff;
+    }
+
+    .t-unit {
+      font-size: 10px;
+      opacity: 0.85;
+      margin-top: 2px;
+    }
+
+    .item img {
+      cursor: zoom-in;
+    }
+
+    .lightbox {
+      position: fixed;
+      inset: 0;
+      z-index: 999;
+      background: rgba(9, 11, 16, 0.94);
+      backdrop-filter: blur(8px);
+      display: none;
+      flex-direction: column;
+      justify-content: space-between;
+      padding: 16px 14px 22px;
+    }
+
+    .lightbox.open {
+      display: flex;
+      animation: fadeUp 0.2s ease both;
+    }
+
+    .lb-top {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 12px;
+    }
+
+    .lb-meta strong {
+      display: block;
+      font-size: 14px;
+      color: #fff;
+    }
+
+    .lb-meta span {
+      display: block;
+      font-size: 12px;
+      color: var(--m);
+      margin-top: 2px;
+    }
+
+    .lb-close {
+      background: rgba(27, 31, 43, 0.9);
+      color: #fff;
+      border: 1.5px solid rgba(216, 180, 254, 0.35);
+      border-radius: 12px;
+      padding: 8px 13px;
+      font-size: 13px;
+      font-weight: 700;
+      cursor: pointer;
+    }
+
+    .lb-stage {
+      flex: 1;
+      display: grid;
+      place-items: center;
+      padding: 14px 0;
+      min-height: 0;
+    }
+
+    .lb-stage img {
+      max-width: 100%;
+      max-height: 76vh;
+      width: auto;
+      height: auto;
+      object-fit: contain;
+      border-radius: 14px;
+      box-shadow: 0 18px 40px rgba(0, 0, 0, 0.65);
+    }
+
+    .lb-cap {
+      text-align: center;
+      font-size: 12.5px;
+      color: #e5e7eb;
+      line-height: 1.4;
+      min-height: 18px;
+    }
+
   </style>
 </head>
 <body>
@@ -421,6 +545,15 @@
       <span id="ptxt">0 из 7</span>
     </div>
     <div class="bar"><div class="fill" id="pfill"></div></div>
+    <div class="timer-row" id="voteTimer">
+      <span class="timer-label" id="timerLabel">До закрытия голосования (30 декабря, 23:59 МСК)</span>
+      <div class="timer-grid">
+        <div class="t-box"><div class="t-val" id="tDays">00</div><div class="t-unit">дней</div></div>
+        <div class="t-box"><div class="t-val" id="tHours">00</div><div class="t-unit">часов</div></div>
+        <div class="t-box"><div class="t-val" id="tMins">00</div><div class="t-unit">минут</div></div>
+        <div class="t-box"><div class="t-val" id="tSecs">00</div><div class="t-unit">секунд</div></div>
+      </div>
+    </div>
   </section>
 
   <div class="ch-box anim-init">
@@ -467,6 +600,20 @@
   </div>
 
   <div id="list"></div>
+
+  <div class="lightbox" id="lightbox" onclick="handleLightboxBackdrop(event)">
+    <div class="lb-top">
+      <div class="lb-meta">
+        <strong id="lbAuthor">Участник</strong>
+        <span id="lbNom">Номинация</span>
+      </div>
+      <button class="lb-close" type="button" onclick="closeLightbox()">Закрыть ✕</button>
+    </div>
+    <div class="lb-stage">
+      <img id="lbImg" src="" alt="" />
+    </div>
+    <div class="lb-cap" id="lbDesc"></div>
+  </div>
 
   <script>
     const API_BASE = "https://star-trophy.onrender.com";
@@ -753,7 +900,7 @@
                   const votesCount = nomTotals[x.id] || 0;
                   return `
                     <div class="item ${active ? "voted-item" : ""}" data-cand="${x.id}">
-                      <img src="${x.p}" alt="" loading="lazy" onerror="this.onerror=null;this.style.opacity='0.18';this.src='${FALLBACK_IMG}';" />
+                      <img src="${x.p}" alt="" loading="lazy" onclick="openLightbox('${n.id}','${x.id}')" onerror="this.onerror=null;this.style.opacity='0.18';this.src='${FALLBACK_IMG}';" />
                       <div class="info">
                         <div class="row">
                           <span>${x.a}</span>
@@ -780,6 +927,82 @@
     renderInitial();
     syncState();
     loadPhotosFromRepo();
+
+    const VOTE_DEADLINE_MS = Date.parse("2026-12-30T23:59:59+03:00");
+
+    function pad2(n) {
+      return String(Math.max(0, n)).padStart(2, "0");
+    }
+
+    function updateCountdown() {
+      const labelEl = document.getElementById("timerLabel");
+      const dEl = document.getElementById("tDays");
+      const hEl = document.getElementById("tHours");
+      const mEl = document.getElementById("tMins");
+      const sEl = document.getElementById("tSecs");
+      if (!labelEl || !dEl || !hEl || !mEl || !sEl) return;
+
+      const diff = VOTE_DEADLINE_MS - Date.now();
+      if (diff <= 0) {
+        labelEl.textContent = "Голосование завершено • Итоги в @AeroflotNord";
+        dEl.textContent = "00";
+        hEl.textContent = "00";
+        mEl.textContent = "00";
+        sEl.textContent = "00";
+        return;
+      }
+
+      const totalSecs = Math.floor(diff / 1000);
+      const days = Math.floor(totalSecs / 86400);
+      const hours = Math.floor((totalSecs % 86400) / 3600);
+      const mins = Math.floor((totalSecs % 3600) / 60);
+      const secs = totalSecs % 60;
+
+      labelEl.textContent = "До закрытия голосования (30 декабря, 23:59 МСК)";
+      dEl.textContent = String(days);
+      hEl.textContent = pad2(hours);
+      mEl.textContent = pad2(mins);
+      sEl.textContent = pad2(secs);
+    }
+
+    function openLightbox(nomId, candId) {
+      const nom = NOMS.find(n => n.id === nomId);
+      const cand = nom?.c.find(item => item.id === candId);
+      if (!nom || !cand) return;
+
+      const lb = document.getElementById("lightbox");
+      const img = document.getElementById("lbImg");
+      document.getElementById("lbAuthor").textContent = cand.a || "Участник";
+      document.getElementById("lbNom").textContent = nom.title;
+      document.getElementById("lbDesc").textContent = cand.d || "";
+      img.style.opacity = "1";
+      img.src = cand.p;
+      img.onerror = () => {
+        img.onerror = null;
+        img.style.opacity = "0.2";
+        img.src = FALLBACK_IMG;
+      };
+      lb.classList.add("open");
+    }
+
+    function closeLightbox() {
+      const lb = document.getElementById("lightbox");
+      if (lb) lb.classList.remove("open");
+    }
+
+    function handleLightboxBackdrop(e) {
+      if (e.target && e.target.id === "lightbox") {
+        closeLightbox();
+      }
+    }
+
+    document.addEventListener("keydown", e => {
+      if (e.key === "Escape") closeLightbox();
+    });
+
+    updateCountdown();
+    setInterval(updateCountdown, 1000);
+
   </script>
 </body>
 </html>
