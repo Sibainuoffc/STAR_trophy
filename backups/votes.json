@@ -1,12 +1,28 @@
 {
   "votes": {
-    "8896235064": {
-      "best_photo": "bp1"
+    "5073239897": {
+      "best_photo": "bp1",
+      "best_spotting": "bs1",
+      "traveler": "tr1",
+      "rare_hunter": "rh1",
+      "discovery": "dc1"
     }
   },
   "totals": {
     "best_photo": {
       "bp1": 1
+    },
+    "best_spotting": {
+      "bs1": 1
+    },
+    "traveler": {
+      "tr1": 1
+    },
+    "rare_hunter": {
+      "rh1": 1
+    },
+    "discovery": {
+      "dc1": 1
     }
   }
 }
