@@ -366,8 +366,8 @@ def handle_callback(cq):
             })
             return
 USER_STATES[from_id] = {"step": "awaiting_photo", "nom_id": nom_id}
-        tg_api("answerCallbackQuery", {"callback_query_id": cq_id})
-        tg_api("sendMessage", {
+tg_api("answerCallbackQuery", {"callback_query_id": cq_id})
+tg_api("sendMessage", {
             "chat_id": chat_id,
             "text": f"Номинация: <b>{NOMINATION_LABELS[nom_id]}</b>.\nТеперь отправь фотографию:",
             "parse_mode": "HTML",
