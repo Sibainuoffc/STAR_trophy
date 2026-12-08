@@ -306,29 +306,30 @@
     const initData = tg?.initData || "";
 
     const NOMS = [
-      { id: "best_photo", title: "1. Кадр года", sub: "Главный снимок сезона", c: [
-        { id: "bp1", a: "@spotter_1", d: "Кадр из подборки", p: "./photos/bp1.jpg" },
-        { id: "bp2", a: "@spotter_2", d: "Пример карточки №2", p: "./photos/bp1.jpg" }
-      ]},
-      { id: "best_spotting", title: "2. Споттинг года", sub: "Лучший выезд", c: [
-        { id: "bs1", a: "@spotter_3", d: "Пример выезда", p: "./photos/bp1.jpg" }
-      ]},
-      { id: "traveler", title: "3. Споттер-путешественник", sub: "Дальний маршрут", c: [
-        { id: "tr1", a: "@spotter_4", d: "Поездка за кадром", p: "./photos/bp1.jpg" }
-      ]},
-      { id: "rare_hunter", title: "4. Охотник за редкостью", sub: "Редкий борт или ливрея", c: [
-        { id: "rh1", a: "@spotter_5", d: "Редкий объект", p: "./photos/bp1.jpg" }
-      ]},
-      { id: "discovery", title: "5. Открытие года", sub: "Прогресс в сезоне", c: [
-        { id: "dc1", a: "@spotter_6", d: "Открытие сезона", p: "./photos/bp1.jpg" }
-      ]},
-      { id: "hardcore", title: "6. Хардкор-споттер", sub: "Съемка в лютый холод или непогоду", c: [
-        { id: "hc1", a: "@spotter_7", d: "Хардкор-съемка", p: "./photos/bp1.jpg" }
-      ]},
-      { id: "meme_fail", title: "7. Мем / Фейл года", sub: "Курьез сезона", c: [
-        { id: "mf1", a: "@spotter_8", d: "Фейл на съемке", p: "./photos/bp1.jpg" }
-      ]}
-    ];
+  { id: "best_photo", title: "1. Кадр года", sub: "Лучший снимок сезона", c: [
+    { id: "bp1", a: "@spotter_1", d: "Кадр из подборки", p: "./photos/bp1.jpg" },
+    { id: "bp2", a: "@spotter_2", d: "Пример карточки #2", p: "./photos/bp1.jpg" }
+  ]},
+  { id: "best_spotting", title: "2. Композитор года", sub: "Лучшая творческая фотография", c: [
+    { id: "bs1", a: "@spotter_3", d: "Пример кадра", p: "./photos/bp1.jpg" }
+  ]},
+  { id: "traveler", title: "3. Споттер-путешественник", sub: "Самое большое количество посещённых аэропортов", c: [
+    { id: "tr1", a: "@spotter_4", d: "Поездка за кадром", p: "./photos/bp1.jpg" }
+  ]},
+  { id: "rare_hunter", title: "4. Охотник за редкостью", sub: "Редкий борт или ливрея", c: [
+    { id: "rh1", a: "@spotter_5", d: "Редкий объект", p: "./photos/bp1.jpg" }
+  ]},
+  { id: "discovery", title: "5. Открытие года", sub: "Прогресс в сезоне", c: [
+    { id: "dc1", a: "@spotter_6", d: "Открытие сезона", p: "./photos/bp1.jpg" }
+  ]},
+  { id: "hardcore", title: "6. Хардкор-споттинг", sub: "Съемка в экстремальных условиях", c: [
+    { id: "hc1", a: "@spotter_7", d: "Хардкор-съемка", p: "./photos/bp1.jpg" }
+  ]},
+  { id: "meme_fail", title: "7. Ночной споттинг", sub: "Снимок лайт-потом", c: [
+    { id: "mf1", a: "@spotter_8", d: "", p: "./photos/bp1.jpg" }
+  ]}
+];
+
 
     let state = {
       authorized: false,
