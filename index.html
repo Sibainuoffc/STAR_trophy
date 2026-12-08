@@ -9,25 +9,22 @@
     :root {
       --bg: #12141c;
       --card: #1b1f2b;
-      --card-inner: #151822;
-      --p1: #4c1d95;
-      --p2: #9333ea;
-      --ps: rgba(147, 51, 234, 0.18);
-      --r1: #e85372;
-      --rs: rgba(232, 83, 114, 0.16);
+      --inner: #151822;
+      --p: #a855f7;
+      --ps: rgba(168, 85, 247, 0.18);
+      --r: #e85372;
       --t: #f5f6fa;
       --m: #9ca3b8;
       --b: rgba(148, 163, 184, 0.18);
-      --pv: #a855f7;
-      --shadow: 0 12px 28px rgba(0, 0, 0, 0.36);
+      --sh: 0 12px 28px rgba(0, 0, 0, 0.36);
     }
 
-    * { box-sizing: border-box; margin: 0; padding: 0; font-family: "Segoe UI", system-ui, -apple-system, Arial, sans-serif; }
+    * { box-sizing: border-box; margin: 0; padding: 0; font-family: "Segoe UI", system-ui, sans-serif; }
 
     body {
       background:
-        radial-gradient(circle at top right, rgba(232, 83, 114, 0.13), transparent 42%),
-        radial-gradient(circle at top left, rgba(147, 51, 234, 0.2), transparent 46%),
+        radial-gradient(circle at top right, rgba(232, 83, 114, 0.14), transparent 42%),
+        radial-gradient(circle at top left, rgba(168, 85, 247, 0.2), transparent 46%),
         linear-gradient(160deg, #101218 0%, #171a24 55%, #12111b 100%);
       color: var(--t);
       padding: 16px 14px 48px;
@@ -39,7 +36,7 @@
       to { opacity: 1; transform: translateY(0); }
     }
 
-    @keyframes pulseVote {
+    @keyframes voteGlow {
       0% { transform: scale(1); }
       50% { transform: scale(1.015); }
       100% { transform: scale(1); }
@@ -49,7 +46,7 @@
 
     .hero {
       background: linear-gradient(135deg, #271147 0%, #581c87 55%, #be185d 115%);
-      color: #ffffff;
+      color: #fff;
       border: 1px solid rgba(216, 180, 254, 0.22);
       border-radius: 22px;
       padding: 22px 18px;
@@ -70,10 +67,9 @@
 
     .hero h1 { font-size: 23px; line-height: 1.2; margin-bottom: 6px; }
     .hero p { font-size: 14px; opacity: 0.94; line-height: 1.45; margin-bottom: 14px; }
-
     .prog-top { display: flex; justify-content: space-between; font-size: 12px; font-weight: 700; margin-bottom: 6px; }
     .bar { height: 8px; background: rgba(12, 14, 20, 0.38); border-radius: 99px; overflow: hidden; }
-    .fill { height: 100%; width: 0%; background: linear-gradient(90deg, #e9d5ff, #ffffff); border-radius: 99px; transition: width 0.35s ease; }
+    .fill { height: 100%; width: 0%; background: linear-gradient(90deg, #e9d5ff, #fff); border-radius: 99px; transition: width 0.35s ease; }
 
     .ch-box {
       background: var(--card);
@@ -85,7 +81,7 @@
       justify-content: space-between;
       align-items: center;
       gap: 10px;
-      box-shadow: var(--shadow);
+      box-shadow: var(--sh);
     }
 
     .ch-box span { font-size: 12px; color: var(--m); display: block; }
@@ -104,7 +100,7 @@
       transition: background 0.2s ease, transform 0.18s ease;
     }
 
-    .ch-link:hover { background: var(--p2); color: #ffffff; transform: translateY(-1px); }
+    .ch-link:hover { background: #9333ea; color: #fff; transform: translateY(-1px); }
 
     .alert {
       display: none;
@@ -113,7 +109,7 @@
       border-radius: 16px;
       padding: 14px;
       margin-bottom: 14px;
-      box-shadow: var(--shadow);
+      box-shadow: var(--sh);
     }
 
     .alert.show { display: block; animation: fadeUp 0.25s ease both; }
@@ -122,8 +118,8 @@
     .alert-actions { display: flex; gap: 8px; flex-wrap: wrap; }
 
     .sub-btn {
-      background: var(--r1);
-      color: #ffffff;
+      background: var(--r);
+      color: #fff;
       border: none;
       border-radius: 10px;
       padding: 8px 12px;
@@ -150,16 +146,14 @@
       border-radius: 18px;
       margin-bottom: 12px;
       overflow: hidden;
-      box-shadow: var(--shadow);
-      transition: border-color 0.25s ease, box-shadow 0.25s ease, transform 0.2s ease;
+      box-shadow: var(--sh);
+      transition: border-color 0.25s ease, box-shadow 0.25s ease;
     }
 
-    .card:hover { border-color: rgba(168, 85, 247, 0.35); }
-
     .card.voted {
-      border-color: var(--pv);
-      box-shadow: 0 12px 28px rgba(0, 0, 0, 0.4), 0 0 18px rgba(168, 85, 247, 0.24);
-      animation: pulseVote 0.3s ease;
+      border-color: var(--p);
+      box-shadow: 0 12px 28px rgba(0, 0, 0, 0.4), 0 0 18px rgba(168, 85, 247, 0.26);
+      animation: voteGlow 0.3s ease;
     }
 
     .head {
@@ -188,16 +182,15 @@
       border-radius: 99px;
       background: var(--ps);
       color: #d8b4fe;
-      transition: background 0.22s ease, color 0.22s ease;
     }
 
-    .card.voted .badge { background: rgba(168, 85, 247, 0.28); color: #ffffff; }
+    .card.voted .badge { background: rgba(168, 85, 247, 0.3); color: #fff; }
     .chev { font-size: 12px; color: var(--m); transition: transform 0.28s ease; }
     .card.open .chev { transform: rotate(180deg); color: #d8b4fe; }
 
     .collapse { display: grid; grid-template-rows: 0fr; transition: grid-template-rows 0.3s ease; }
     .card.open .collapse { grid-template-rows: 1fr; }
-    .collapse-inner { overflow: hidden; background: var(--card-inner); }
+    .collapse-inner { overflow: hidden; background: var(--inner); }
     .body { padding: 4px 14px 16px; border-top: 1px solid var(--b); }
 
     .item {
@@ -210,7 +203,7 @@
     }
 
     .item:hover { transform: translateY(-2px); border-color: rgba(168, 85, 247, 0.35); }
-    .item.voted-item { border-color: var(--pv); box-shadow: 0 0 16px rgba(168, 85, 247, 0.25); }
+    .item.voted-item { border-color: var(--p); box-shadow: 0 0 16px rgba(168, 85, 247, 0.25); }
 
     .item img {
       width: 100%;
@@ -231,7 +224,7 @@
       width: 100%;
       padding: 10px 12px;
       border-radius: 12px;
-      border: 1.5px solid var(--pv);
+      border: 1.5px solid var(--p);
       background: transparent;
       color: #e9d5ff;
       font-weight: 700;
@@ -246,7 +239,7 @@
     .btn:hover { background: rgba(168, 85, 247, 0.18); }
     .btn:active { transform: scale(0.985); }
     .btn.pending { opacity: 0.65; pointer-events: none; }
-    .btn.sel { background: linear-gradient(135deg, #7e22ce, #a855f7); color: #ffffff; border-color: #d8b4fe; }
+    .btn.sel { background: linear-gradient(135deg, #7e22ce, #a855f7); color: #fff; border-color: #d8b4fe; }
   </style>
 </head>
 <body>
@@ -316,12 +309,7 @@
       ]}
     ];
 
-    let state = {
-      authorized: false,
-      subscribed: false,
-      user_votes: {},
-      totals: {}
-    };
+    let state = { authorized: false, subscribed: false, user_votes: {}, totals: {} };
     let openId = "best_photo";
     let isSubmitting = false;
 
@@ -344,9 +332,7 @@
     function setNominationPending(nomId, pending) {
       const card = document.querySelector(`.card[data-nom="${nomId}"]`);
       if (!card) return;
-      card.querySelectorAll(".btn").forEach(btn => {
-        btn.classList.toggle("pending", pending);
-      });
+      card.querySelectorAll(".btn").forEach(btn => btn.classList.toggle("pending", pending));
     }
 
     function updateCardUI(nomId) {
@@ -356,7 +342,6 @@
 
       const sel = state.user_votes?.[nomId];
       const nomTotals = state.totals?.[nomId] || {};
-
       card.classList.toggle("voted", Boolean(sel));
 
       const badge = card.querySelector(".badge");
@@ -368,7 +353,6 @@
       nom.c.forEach(cand => {
         const itemEl = card.querySelector(`.item[data-cand="${cand.id}"]`);
         if (!itemEl) return;
-
         const active = sel === cand.id;
         itemEl.classList.toggle("voted-item", active);
 
@@ -530,9 +514,6 @@
 </body>
 </html>
 
-      background: linear-gradient(135deg, #271147 0%, #581c87 55%, #be185d 115%);
-      color: #ffffff;
-      border: 1px solid rgba(216, 180, 254, 0.22);
       border-radius: 22px;
       padding: 22px 18px;
       margin-bottom: 14px;
@@ -552,10 +533,9 @@
 
     .hero h1 { font-size: 23px; line-height: 1.2; margin-bottom: 6px; }
     .hero p { font-size: 14px; opacity: 0.94; line-height: 1.45; margin-bottom: 14px; }
-
     .prog-top { display: flex; justify-content: space-between; font-size: 12px; font-weight: 700; margin-bottom: 6px; }
     .bar { height: 8px; background: rgba(12, 14, 20, 0.38); border-radius: 99px; overflow: hidden; }
-    .fill { height: 100%; width: 0%; background: linear-gradient(90deg, #e9d5ff, #ffffff); border-radius: 99px; transition: width 0.35s ease; }
+    .fill { height: 100%; width: 0%; background: linear-gradient(90deg, #e9d5ff, #fff); border-radius: 99px; transition: width 0.35s ease; }
 
     .ch-box {
       background: var(--card);
@@ -567,7 +547,7 @@
       justify-content: space-between;
       align-items: center;
       gap: 10px;
-      box-shadow: var(--shadow);
+      box-shadow: var(--sh);
     }
 
     .ch-box span { font-size: 12px; color: var(--m); display: block; }
@@ -586,7 +566,7 @@
       transition: background 0.2s ease, transform 0.18s ease;
     }
 
-    .ch-link:hover { background: var(--p2); color: #ffffff; transform: translateY(-1px); }
+    .ch-link:hover { background: #9333ea; color: #fff; transform: translateY(-1px); }
 
     .alert {
       display: none;
@@ -595,7 +575,7 @@
       border-radius: 16px;
       padding: 14px;
       margin-bottom: 14px;
-      box-shadow: var(--shadow);
+      box-shadow: var(--sh);
     }
 
     .alert.show { display: block; animation: fadeUp 0.25s ease both; }
@@ -604,8 +584,8 @@
     .alert-actions { display: flex; gap: 8px; flex-wrap: wrap; }
 
     .sub-btn {
-      background: var(--r1);
-      color: #ffffff;
+      background: var(--r);
+      color: #fff;
       border: none;
       border-radius: 10px;
       padding: 8px 12px;
@@ -632,16 +612,14 @@
       border-radius: 18px;
       margin-bottom: 12px;
       overflow: hidden;
-      box-shadow: var(--shadow);
-      transition: border-color 0.25s ease, box-shadow 0.25s ease, transform 0.2s ease;
+      box-shadow: var(--sh);
+      transition: border-color 0.25s ease, box-shadow 0.25s ease;
     }
 
-    .card:hover { border-color: rgba(168, 85, 247, 0.35); }
-
     .card.voted {
-      border-color: var(--pv);
-      box-shadow: 0 12px 28px rgba(0, 0, 0, 0.4), 0 0 18px rgba(168, 85, 247, 0.24);
-      animation: pulseVote 0.3s ease;
+      border-color: var(--p);
+      box-shadow: 0 12px 28px rgba(0, 0, 0, 0.4), 0 0 18px rgba(168, 85, 247, 0.26);
+      animation: voteGlow 0.3s ease;
     }
 
     .head {
@@ -670,16 +648,15 @@
       border-radius: 99px;
       background: var(--ps);
       color: #d8b4fe;
-      transition: background 0.22s ease, color 0.22s ease;
     }
 
-    .card.voted .badge { background: rgba(168, 85, 247, 0.28); color: #ffffff; }
+    .card.voted .badge { background: rgba(168, 85, 247, 0.3); color: #fff; }
     .chev { font-size: 12px; color: var(--m); transition: transform 0.28s ease; }
     .card.open .chev { transform: rotate(180deg); color: #d8b4fe; }
 
     .collapse { display: grid; grid-template-rows: 0fr; transition: grid-template-rows 0.3s ease; }
     .card.open .collapse { grid-template-rows: 1fr; }
-    .collapse-inner { overflow: hidden; background: var(--card-inner); }
+    .collapse-inner { overflow: hidden; background: var(--inner); }
     .body { padding: 4px 14px 16px; border-top: 1px solid var(--b); }
 
     .item {
@@ -692,7 +669,7 @@
     }
 
     .item:hover { transform: translateY(-2px); border-color: rgba(168, 85, 247, 0.35); }
-    .item.voted-item { border-color: var(--pv); box-shadow: 0 0 16px rgba(168, 85, 247, 0.25); }
+    .item.voted-item { border-color: var(--p); box-shadow: 0 0 16px rgba(168, 85, 247, 0.25); }
 
     .item img {
       width: 100%;
@@ -713,7 +690,7 @@
       width: 100%;
       padding: 10px 12px;
       border-radius: 12px;
-      border: 1.5px solid var(--pv);
+      border: 1.5px solid var(--p);
       background: transparent;
       color: #e9d5ff;
       font-weight: 700;
@@ -728,7 +705,7 @@
     .btn:hover { background: rgba(168, 85, 247, 0.18); }
     .btn:active { transform: scale(0.985); }
     .btn.pending { opacity: 0.65; pointer-events: none; }
-    .btn.sel { background: linear-gradient(135deg, #7e22ce, #a855f7); color: #ffffff; border-color: #d8b4fe; }
+    .btn.sel { background: linear-gradient(135deg, #7e22ce, #a855f7); color: #fff; border-color: #d8b4fe; }
   </style>
 </head>
 <body>
@@ -798,12 +775,7 @@
       ]}
     ];
 
-    let state = {
-      authorized: false,
-      subscribed: false,
-      user_votes: {},
-      totals: {}
-    };
+    let state = { authorized: false, subscribed: false, user_votes: {}, totals: {} };
     let openId = "best_photo";
     let isSubmitting = false;
 
@@ -826,9 +798,7 @@
     function setNominationPending(nomId, pending) {
       const card = document.querySelector(`.card[data-nom="${nomId}"]`);
       if (!card) return;
-      card.querySelectorAll(".btn").forEach(btn => {
-        btn.classList.toggle("pending", pending);
-      });
+      card.querySelectorAll(".btn").forEach(btn => btn.classList.toggle("pending", pending));
     }
 
     function updateCardUI(nomId) {
@@ -838,7 +808,6 @@
 
       const sel = state.user_votes?.[nomId];
       const nomTotals = state.totals?.[nomId] || {};
-
       card.classList.toggle("voted", Boolean(sel));
 
       const badge = card.querySelector(".badge");
@@ -850,7 +819,6 @@
       nom.c.forEach(cand => {
         const itemEl = card.querySelector(`.item[data-cand="${cand.id}"]`);
         if (!itemEl) return;
-
         const active = sel === cand.id;
         itemEl.classList.toggle("voted-item", active);
 
