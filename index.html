@@ -518,6 +518,26 @@
       min-height: 18px;
     }
 
+  
+    .vote-locked-banner {
+      margin-top: 10px;
+      padding: 9px 11px;
+      border-radius: 11px;
+      background: rgba(168, 85, 247, 0.14);
+      border: 1px solid rgba(216, 180, 254, 0.28);
+      color: #f3e8ff;
+      font-size: 12px;
+      line-height: 1.4;
+      text-align: center;
+      font-weight: 600;
+    }
+
+    .btn.locked {
+      opacity: 0.55;
+      cursor: not-allowed;
+      border-style: dashed;
+    }
+
   </style>
 </head>
 <body>
@@ -579,9 +599,10 @@
             «Споттерская Премия 2026» — ежегодный зрительский выбор лучших авиационных кадров и авторов сезона в семи номинациях.
           </p>
           <ul class="rules-list">
-            <li><strong>Сроки:</strong> голосование проходит с 10 по 31 декабря, итоги и подарки — 31 декабря в канале @AeroflotNord.</li>
+            <li><strong>Сроки голосования:</strong> голосование открывается 15 декабря и продлится до 30 декабря (23:59 МСК); до 15 декабря кадры уже публикуются для просмотра, а кнопки голосования отключены.</li>
+            <li><strong>Итоги и подарки:</strong> подведение итогов и подарки — в канале @AeroflotNord.</li>
             <li><strong>Подписка обязательна:</strong> голосовать и подавать заявки могут только подписчики канала @AeroflotNord.</li>
-            <li><strong>Как проголосовать:</strong> в каждой из 7 номинаций можно выбрать одного фаворита; голос учитывается после проверки подписки.</li>
+            <li><strong>Как проголосовать:</strong> после открытия голосования 15 декабря в каждой из 7 номинаций можно выбрать одного фаворита; голос учитывается после проверки подписки.</li>
             <li><strong>Подача и модерация:</strong> заявки принимаются через бота премии (фото + подпись к кадру) и проходят проверку перед публикацией.</li>
             <li><strong>Честность:</strong> кадры без подписи, чужие работы без согласия автора или накрутки могут быть отклонены модерацией.</li>
           </ul>
@@ -806,7 +827,9 @@
           totals: data.totals || {}
         };
 
-        if (!state.authorized) {
+        if (!isVotingOpen()) {
+          hideAlert();
+        } else if (!state.authorized) {
           showAlert("Откройте премию в Telegram", "Голосовать можно только через мини-приложение в Telegram.");
         } else if (!state.subscribed) {
           showAlert("Нужна подписка на @AeroflotNord", "Подпишись на канал премии, чтобы твой голос засчитался.");
@@ -820,6 +843,10 @@
     }
 
     async function vote(nomId, candId) {
+      if (!isVotingOpen()) {
+        showAlert("Голосование откроется 15 декабря", "Пока можно смотреть одобренные кадры на весь экран. Кнопки голосования появятся 15 декабря.");
+        return;
+      }
       if (isSubmitting) return;
       if (!initData) {
         showAlert("Откройте премию в Telegram", "В обычном браузере нет авторизации Telegram.");
@@ -868,9 +895,16 @@
       });
     }
 
+    const VOTE_OPEN_MS = Date.parse("2026-12-15T00:00:00+03:00");
+
+    function isVotingOpen() {
+      return Date.now() >= VOTE_OPEN_MS;
+    }
+
     function renderInitial() {
       const el = document.getElementById("list");
       el.innerHTML = "";
+      const votingAllowed = isVotingOpen();
 
       NOMS.forEach((n, idx) => {
         const sel = state.user_votes?.[n.id];
@@ -907,9 +941,13 @@
                           <span class="cnt-tag">${votesCount} гол.</span>
                         </div>
                         <div class="desc">${x.d}</div>
-                        <button class="btn ${active ? "sel" : ""}" onclick="vote('${n.id}','${x.id}')">
-                          ${active ? "✓ Голос сохранён" : "Голосовать"}
-                        </button>
+                        ${votingAllowed ? `
+                          <button class="btn ${active ? "sel" : ""}" onclick="vote('${n.id}','${x.id}')">
+                            ${active ? "✓ Голос сохранён" : "Голосовать"}
+                          </button>
+                        ` : `
+                          <div class="vote-locked-banner">Голосование откроется 15 декабря</div>
+                        `}
                       </div>
                     </div>
                   `;
@@ -1000,8 +1038,18 @@
       if (e.key === "Escape") closeLightbox();
     });
 
-    updateCountdown();
-    setInterval(updateCountdown, 1000);
+    let lastVotingState = isVotingOpen();
+    function tickSchedule() {
+      updateCountdown();
+      const nowOpen = isVotingOpen();
+      if (nowOpen !== lastVotingState) {
+        lastVotingState = nowOpen;
+        renderInitial();
+        syncState();
+      }
+    }
+    tickSchedule();
+    setInterval(tickSchedule, 1000);
 
   </script>
 </body>
