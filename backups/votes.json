@@ -1,20 +1,15 @@
-{
-  "votes": {
-    "5073239897": {
-      "best_photo": "best_photo__1796731488_718f__Iladum",
-      "best_spotting": "best_spotting__1796743423_e12b__Iladum",
-      "discovery": "discovery__1796743519_9489__Iladum"
-    }
-  },
-  "totals": {
-    "best_photo": {
-      "best_photo__1796731488_718f__Iladum": 1
-    },
-    "best_spotting": {
-      "best_spotting__1796743423_e12b__Iladum": 1
-    },
-    "discovery": {
-      "discovery__1796743519_9489__Iladum": 1
-    }
-  }
-}
+name: Scheduled Votes Backup
+
+on:
+  schedule:
+    - cron: "0 7,12,17 * * *"
+  workflow_dispatch:
+
+jobs:
+  backup:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Trigger backup endpoint
+        run: |
+          curl -fsS -X POST "https://star-trophy.onrender.com/api/backup-github" \
+            -H "X-Backup-Secret: ${{ secrets.BACKUP_SECRET }}"
