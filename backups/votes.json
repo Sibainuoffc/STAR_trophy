@@ -1,15 +1,1 @@
-name: Scheduled Votes Backup
 
-on:
-  schedule:
-    - cron: "0 7,12,17 * * *"
-  workflow_dispatch:
-
-jobs:
-  backup:
-    runs-on: ubuntu-latest
-    steps:
-      - name: Trigger backup endpoint
-        run: |
-          curl -fsS -X POST "https://star-trophy.onrender.com/api/backup-github" \
-            -H "X-Backup-Secret: ${{ secrets.BACKUP_SECRET }}"
