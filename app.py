@@ -9,7 +9,7 @@ import requests
 
 app = Flask(__name__)
 
-BOT_TOKEN = "9252503586:AAF8GaHiZ4XAfPOauNEyuX4uLemQdr3r8Rg"
+BOT_TOKEN = os.environ.get("BOT_TOKEN", "").strip()
 CHANNEL_ID = "@AeroflotNord"
 CHANNEL_URL = "https://t.me/AeroflotNord"
 
