@@ -1,8 +1,8 @@
-name: Hourly Votes Backup
+name: Scheduled Votes Backup
 
 on:
   schedule:
-    - cron: "0 * * * *"
+    - cron: "0 7,12,17 * * *"
   workflow_dispatch:
 
 jobs:
