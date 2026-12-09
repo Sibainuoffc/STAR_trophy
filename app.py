@@ -220,7 +220,7 @@ def build_photo_cliche(nom_id, user):
     uid = str(user.get("id", "anon"))
     raw_author = user.get("username") or user.get("first_name") or uid
     safe_author = re.sub(r"[^a-zA-Z0-9_-]+", "_", str(raw_author)).strip("_")[:24] or "user"
-    return f"{nom_id}_{uid}_{safe_author}.jpg
+    return f"{nom_id}_{safe_author}.jpg
 
 
 
