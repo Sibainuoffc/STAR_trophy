@@ -38,6 +38,15 @@ NOMINATION_LABELS = {
     "meme_fail": "7. Самый неожиданный ракурс",
 }
 
+BTN_APPLY = "Отправить заявку"
+BTN_FEEDBACK = "Обратная связь"
+
+BOTTOM_KEYBOARD = {
+    "keyboard": [[{"text": BTN_APPLY}, {"text": BTN_FEEDBACK}]],
+    "resize_keyboard": True,
+    "is_persistent": True,
+}
+
 USER_STATES = {}
 PENDING_SUBMISSIONS = {}
 FEEDBACK_REPLIES = {}
@@ -234,6 +243,14 @@ def download_tg_file(file_id):
     return None
 
 
+def send_bottom_keyboard(chat_id, text):
+    tg_api("sendMessage", {
+        "chat_id": chat_id,
+        "text": text,
+        "reply_markup": BOTTOM_KEYBOARD,
+    })
+
+
 def send_nomination_menu(chat_id):
     rows = []
     items = list(NOMINATION_LABELS.items())
@@ -243,16 +260,33 @@ def send_nomination_menu(chat_id):
             row.append({"text": label, "callback_data": f"pick_nom:{nom_id}"})
         rows.append(row)
 
-    rows.append([
-        {"text": "Отправить заявку", "callback_data": "start_apply"},
-        {"text": "Обратная связь", "callback_data": "start_feedback"},
-    ])
-
     tg_api("sendMessage", {
         "chat_id": chat_id,
-        "text": "Выбери номинацию для подачи заявки (обязательно нужны фото и подпись) или воспользуйся кнопками ниже:",
+        "text": "Выбери номинацию для подачи заявки (обязательно нужны фото и подпись):",
         "reply_markup": {"inline_keyboard": rows},
     })
+
+
+def start_apply_flow(chat_id, user_id):
+    if not is_subscribed(user_id):
+        tg_api("sendMessage", {
+            "chat_id": chat_id,
+            "text": f"Чтобы подать заявку, подпишись на канал {CHANNEL_ID} и затем снова нажми «{BTN_APPLY}».",
+            "reply_markup": {
+                "inline_keyboard": [[{"text": "Подписаться на канал", "url": CHANNEL_URL}]]
+            },
+        })
+        return
+    USER_STATES[user_id] = {"step": "awaiting_nom"}
+    send_nomination_menu(chat_id)
+
+
+def start_feedback_flow(chat_id, user_id):
+    USER_STATES[user_id] = {"step": "awaiting_feedback"}
+    send_bottom_keyboard(
+        chat_id,
+        "Напиши следующим сообщением свой вопрос, предложение или сообщение о проблеме — передам организаторам.",
+    )
 
 
 def handle_feedback_reply(msg):
@@ -309,44 +343,37 @@ def handle_message(msg):
 
     text = (msg.get("text") or "").strip()
 
-    if text in ("/start", "/apply"):
-        if not is_subscribed(user_id):
-            tg_api("sendMessage", {
-                "chat_id": chat_id,
-                "text": f"Чтобы подать заявку, подпишись на канал {CHANNEL_ID} и затем снова нажми /start.",
-                "reply_markup": {
-                    "inline_keyboard": [[{"text": "Подписаться на канал", "url": CHANNEL_URL}]]
-                },
-            })
-            return
-        USER_STATES[user_id] = {"step": "awaiting_nom"}
-        send_nomination_menu(chat_id)
+    if text == "/start":
+        send_bottom_keyboard(
+            chat_id,
+            "Привет! Используй кнопки снизу, чтобы отправить заявку или написать в обратную связь.",
+        )
+        if is_subscribed(user_id):
+            USER_STATES[user_id] = {"step": "awaiting_nom"}
+            send_nomination_menu(chat_id)
         return
 
-    if text == "/feedback":
-        USER_STATES[user_id] = {"step": "awaiting_feedback"}
-        tg_api("sendMessage", {
-            "chat_id": chat_id,
-            "text": "Напиши следующим сообщением свой вопрос, предложение или сообщение о проблеме — передам организаторам.",
-        })
+    if text in ("/apply", BTN_APPLY):
+        start_apply_flow(chat_id, user_id)
+        return
+
+    if text in ("/feedback", BTN_FEEDBACK):
+        start_feedback_flow(chat_id, user_id)
         return
 
     state = USER_STATES.get(user_id)
     if not state:
-        tg_api("sendMessage", {
-            "chat_id": chat_id,
-            "text": "Нажми /start, чтобы выбрать номинацию и отправить заявку.",
-        })
+        send_bottom_keyboard(
+            chat_id,
+            f"Нажми «{BTN_APPLY}» для выбора номинации или «{BTN_FEEDBACK}» для связи с организаторами.",
+        )
         return
 
     step = state.get("step")
 
     if step == "awaiting_feedback":
         if not text:
-            tg_api("sendMessage", {
-                "chat_id": chat_id,
-                "text": "Напиши текст обращения следующим сообщением.",
-            })
+            send_bottom_keyboard(chat_id, "Напиши текст обращения следующим сообщением.")
             return
 
         USER_STATES.pop(user_id, None)
@@ -367,10 +394,10 @@ def handle_message(msg):
         if sent_id:
             FEEDBACK_REPLIES[sent_id] = user_id
 
-        tg_api("sendMessage", {
-            "chat_id": chat_id,
-            "text": "Сообщение отправлено организаторам. Если потребуется ответ, он придёт сюда же.",
-        })
+        send_bottom_keyboard(
+            chat_id,
+            "Сообщение отправлено организаторам. Если потребуется ответ, он придёт сюда же.",
+        )
         return
 
     if step == "awaiting_nom":
@@ -422,10 +449,10 @@ def handle_message(msg):
         }
         USER_STATES.pop(user_id, None)
 
-        tg_api("sendMessage", {
-            "chat_id": chat_id,
-            "text": "Заявка отправлена на модерацию. Если её одобрят, работа попадёт на голосование.",
-        })
+        send_bottom_keyboard(
+            chat_id,
+            "Заявка отправлена на модерацию. Если её одобрят, работа попадёт на голосование.",
+        )
 
         uname = f"@{user['username']}" if user.get("username") else f"id:{user_id}"
         nom_title = NOMINATION_LABELS.get(nom_id, nom_id)
@@ -461,26 +488,12 @@ def handle_callback(cq):
 
     if data == "start_apply":
         tg_api("answerCallbackQuery", {"callback_query_id": cq_id})
-        if not is_subscribed(from_id):
-            tg_api("sendMessage", {
-                "chat_id": chat_id,
-                "text": f"Чтобы подать заявку, подпишись на канал {CHANNEL_ID} и затем снова нажми /start.",
-                "reply_markup": {
-                    "inline_keyboard": [[{"text": "Подписаться на канал", "url": CHANNEL_URL}]]
-                },
-            })
-            return
-        USER_STATES[from_id] = {"step": "awaiting_nom"}
-        send_nomination_menu(chat_id)
+        start_apply_flow(chat_id, from_id)
         return
 
     if data == "start_feedback":
         tg_api("answerCallbackQuery", {"callback_query_id": cq_id})
-        USER_STATES[from_id] = {"step": "awaiting_feedback"}
-        tg_api("sendMessage", {
-            "chat_id": chat_id,
-            "text": "Напиши следующим сообщением свой вопрос, предложение или сообщение о проблеме — передам организаторам.",
-        })
+        start_feedback_flow(chat_id, from_id)
         return
 
     if data.startswith("pick_nom:"):
