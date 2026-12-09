@@ -217,11 +217,11 @@ def add_cors_headers(response):
 
 
 def build_photo_cliche(nom_id, user):
-    ts = int(time.time())
-    rand_hex = f"{random.randint(0, 0xFFFF):04x}"
-    raw_author = user.get("username") or str(user.get("id", "anon"))
-    safe_author = re.sub(r"[^a-zA-Z0-9_-]+", "_", raw_author).strip("_")[:24] or "user"
-    return f"{nom_id}__{ts}_{rand_hex}__{safe_author}.jpg"
+    uid = str(user.get("id", "anon"))
+    raw_author = user.get("username") or user.get("first_name") or uid
+    safe_author = re.sub(r"[^a-zA-Z0-9_-]+", "_", str(raw_author)).strip("_")[:24] or "user"
+    return f"{nom_id}_{uid}_{safe_author}.jpg
+
 
 
 def upload_photo_to_github(filename, image_bytes, commit_message):
