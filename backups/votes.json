@@ -1,4 +1,12 @@
 {
-  "votes": {},
-  "totals": {}
+  "votes": {
+    "5073239897": {
+      "meme_fail": "meme_fail__1796842797_cf0c__maksim4918"
+    }
+  },
+  "totals": {
+    "meme_fail": {
+      "meme_fail__1796842797_cf0c__maksim4918": 1
+    }
+  }
 }
