@@ -103,11 +103,20 @@
       "rare_hunter": "rare_hunter__1796842788_bf92__maksim4918",
       "hardcore": "hardcore__1796842370_1812__maksim4918",
       "meme_fail": "meme_fail__1796842797_cf0c__maksim4918"
+    },
+    "1428712510": {
+      "best_photo": "best_photo__1796888979_4678__MatveiYelka",
+      "best_spotting": "best_spotting__1796888985_157a__maksim4918",
+      "rare_hunter": "rare_hunter__1796842788_bf92__maksim4918",
+      "hardcore": "hardcore__1796842370_1812__maksim4918",
+      "meme_fail": "meme_fail__1796842797_cf0c__maksim4918",
+      "discovery": "discovery__1796839862_db47__RA73662",
+      "traveler": "traveler__1796841407_4bf9__kostya_kaban(Penza)"
     }
   },
   "totals": {
     "meme_fail": {
-      "meme_fail__1796842797_cf0c__maksim4918": 2,
+      "meme_fail__1796842797_cf0c__maksim4918": 3,
       "meme_fail__1796838557_642e__RA_64518": 2,
       "meme_fail__1796840960_b102__RA73662": 1,
       "meme_fail__1796923571_6044__xezexxx": 4,
@@ -118,7 +127,7 @@
       "best_photo__1796839866_5f39__Runawayfrommepls": 1,
       "best_photo__1796902123_edf2__RA73662": 1,
       "best_photo__1796923574_e4f6__xezexxx": 1,
-      "best_photo__1796888979_4678__MatveiYelka": 4,
+      "best_photo__1796888979_4678__MatveiYelka": 5,
       "best_photo__1797276969_3492__Kirya_Spotter": 2,
       "best_photo__1796841779_e8db__Frigsxx": 1
     },
@@ -130,13 +139,14 @@
       "best_spotting__1796837841_c469__glebpobeda": 2,
       "best_spotting__1797276972_cc4f__Kirya_Spotter": 2,
       "best_spotting__1796841251_9301__kostya_kaban": 1,
-      "best_spotting__1796888985_157a__maksim4918": 1
+      "best_spotting__1796888985_157a__maksim4918": 2
     },
     "traveler": {
       "traveler__1796838385_d571__shlpq(Ostafyevo)": 2,
       "traveler__1796841748_cf81__RA73662": 2,
       "traveler__1796923563_a911__xezexxx": 4,
-      "traveler__1797276976_455f__Kirya_Spotter": 3
+      "traveler__1797276976_455f__Kirya_Spotter": 3,
+      "traveler__1796841407_4bf9__kostya_kaban(Penza)": 1
     },
     "rare_hunter": {
       "rare_hunter__1796852142_4a66__pinkkphloyddd": 1,
@@ -145,11 +155,11 @@
       "rare_hunter__1797276980_afe3__Kirya_Spotter": 2,
       "rare_hunter__1796839368_b7bc__8526235905": 1,
       "rare_hunter__1796845472_57f8__mina01f": 1,
-      "rare_hunter__1796842788_bf92__maksim4918": 1
+      "rare_hunter__1796842788_bf92__maksim4918": 2
     },
     "discovery": {
       "discovery__1796905756_f7df__Dmitry5987": 2,
-      "discovery__1796839862_db47__RA73662": 1,
+      "discovery__1796839862_db47__RA73662": 2,
       "discovery__1796841496_928e__Frigsxx": 1,
       "discovery__1796888999_b8a4__Frigsxx": 2
     },
@@ -160,7 +170,7 @@
       "hardcore__1796845496_9329__YoNotMisterVodichka": 1,
       "hardcore__1796840164_1d27__kostya_kaban": 1,
       "hardcore__1796845492_088e__mina01f": 1,
-      "hardcore__1796842370_1812__maksim4918": 1
+      "hardcore__1796842370_1812__maksim4918": 2
     }
   }
 }
